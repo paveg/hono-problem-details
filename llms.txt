@@ -4,7 +4,8 @@
 > structured error responses with a single `app.onError()` setup.
 
 This file is an LLM-focused quick reference. For the full documentation see the
-[README](https://github.com/paveg/hono-problem-details#readme).
+[README](https://github.com/paveg/hono-problem-details#readme) and the
+[guide](https://github.com/paveg/hono-problem-details/blob/main/docs/guide.md).
 
 ## When to use
 
@@ -194,6 +195,7 @@ Content-Type: `application/problem+json; charset=utf-8`
 
 ## See also
 
-- [README](https://github.com/paveg/hono-problem-details#readme) — full API reference, Handler Options, OpenAPI integration
+- [README](https://github.com/paveg/hono-problem-details#readme) — setup, everyday API, handler options
+- [Guide](https://github.com/paveg/hono-problem-details/blob/main/docs/guide.md) — error patterns, registry `code`, validation hooks, OpenAPI, localization, OpenTelemetry
 - [ADRs](https://github.com/paveg/hono-problem-details/tree/main/docs/adr) — design decisions
 - [RFC 9457](https://www.rfc-editor.org/rfc/rfc9457.html) — Problem Details for HTTP APIs specification

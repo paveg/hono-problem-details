@@ -102,6 +102,7 @@
 		"knip": "knip",
 		"format": "biome format --write .",
 		"typecheck": "tsc --noEmit",
+		"check:readme": "node scripts/check-readme.mjs",
 		"test:compat": "tsc -p tsconfig.compat.json",
 		"test:attw": "attw --pack .",
 		"test:dist": "node --test \"tests/package/*.test.mjs\"",

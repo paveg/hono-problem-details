@@ -1,642 +1,276 @@
+<div align="center">
+
 # hono-problem-details
 
-[![npm version](https://img.shields.io/npm/v/hono-problem-details)](https://www.npmjs.com/package/hono-problem-details)
+**[RFC 9457](https://www.rfc-editor.org/rfc/rfc9457.html) Problem Details for [Hono](https://hono.dev).**<br>
+Add one `app.onError` line and every error becomes a consistent `application/problem+json` response.
+
+[![npm](https://img.shields.io/npm/v/hono-problem-details)](https://www.npmjs.com/package/hono-problem-details)
 [![npm downloads](https://img.shields.io/npm/dw/hono-problem-details)](https://www.npmjs.com/package/hono-problem-details)
-[![bundle size](https://img.shields.io/bundlephobia/minzip/hono-problem-details)](https://bundlephobia.com/package/hono-problem-details)
-[![GitHub stars](https://img.shields.io/github/stars/paveg/hono-problem-details?style=flat)](https://github.com/paveg/hono-problem-details/stargazers)
 [![CI](https://github.com/paveg/hono-problem-details/actions/workflows/ci.yml/badge.svg)](https://github.com/paveg/hono-problem-details/actions/workflows/ci.yml)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
-[![CodeRabbit Pull Request Reviews](https://img.shields.io/coderabbit/prs/github/paveg/hono-problem-details?utm_source=oss&utm_medium=github&utm_campaign=paveg%2Fhono-problem-details&labelColor=171717&color=FF570A&link=https%3A%2F%2Fcoderabbit.ai&label=CodeRabbit+Reviews)](https://coderabbit.ai)
-[![Devin Wiki](https://img.shields.io/badge/Devin-Wiki-blue)](https://app.devin.ai/org/ryota-ikezawa/wiki/paveg/hono-problem-details)
+[![bundle size](https://img.shields.io/bundlephobia/minzip/hono-problem-details)](https://bundlephobia.com/package/hono-problem-details)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-[RFC 9457](https://www.rfc-editor.org/rfc/rfc9457.html) Problem Details middleware for [Hono](https://hono.dev).
+[Install](#install) · [Quick start](#quick-start) · [Throwing errors](#throwing-errors) ·
+[Validation](#validation-errors) · [OpenAPI](#openapi) · [Options](#handler-options) ·
+[Guide](docs/guide.md)
 
-Returns `application/problem+json` structured error responses with a single `app.onError` setup.
+</div>
 
-> If this saved you from hand-rolling RFC 9457 in yet another Hono project, please [⭐ star the repo](https://github.com/paveg/hono-problem-details) — it helps others discover it.
+## Why hono-problem-details
 
-## Why hono-problem-details?
+Without a contract, error bodies drift: `{ message }` on one route, `{ error }` on the next, raw
+text on a third, and every client special-cases each one. RFC 9457 defines one shape,
+`{ type, status, title, detail, instance }` plus your own fields, and this library makes it the
+default for every error in your app.
 
-Without a contract, HTTP error bodies drift. Every Hono project ends up reinventing the same
-scaffolding — and every client ends up parsing whatever shows up.
-
-- **Inconsistent shapes** across routes: `{ message }`, `{ error }`, `{ code, reason }`, or raw text
-- **Validation errors** from each schema library return a different format, so clients special-case each
-- **OpenAPI drift**: docs describe one error shape, the server returns another
-- **No standard for extensions**: adding `retryAfter` or `correlationId` means breaking your own contract
-
-[RFC 9457](https://www.rfc-editor.org/rfc/rfc9457.html) defines one structure — `{ type, status, title,
-detail, instance }` plus arbitrary extension members — and this middleware makes it the default for every
-error in your Hono app: thrown `ProblemDetailsError`, `HTTPException`, validation failures, and unhandled
-exceptions alike. One `app.onError()` line, one contract your clients, OpenAPI spec, and integration tests
-can all agree on.
-
-## Features
-
-- **RFC 9457 compliant** — `type`, `status`, `title`, `detail`, `instance` + extension members (flattened per §3.1, standard fields always win)
-- **Hono native** — `app.onError` handler with RFC-compliant defaults
-- **Zod integration** — `@hono/zod-validator` hook for validation errors
-- **Valibot integration** — `@hono/valibot-validator` hook for validation errors
-- **OpenAPI integration** — `@hono/zod-openapi` schemas for API documentation, plus dependency-free plain JSON Schema helpers for non-Zod stacks
-- **OpenTelemetry integration** — `@opentelemetry/api` for automatically injecting trace information. 
-- **Standard Schema** — `@hono/standard-validator` hook (works with any schema library)
-- **Type-safe** — full TypeScript support with inference
-- **Zero runtime dependencies** — `hono` is the only required peer dependency; validation and opentelemetry integrations are optional
-- **Localization** — `localize` callback for title/detail translation
-- **Edge-first** — works on Cloudflare Workers, Deno, Bun, and Node.js
+|  |  |
+| --- | --- |
+| 🧩 **One line to adopt** | `app.onError(problemDetailsHandler())` covers thrown problems, `HTTPException` and unhandled errors. |
+| ✅ **Validation errors too** | Hooks for Zod, Valibot and any Standard Schema library return the same shape. |
+| 📘 **Docs match responses** | OpenAPI helpers for `@hono/zod-openapi`, plus plain JSON Schema for other stacks. |
+| 🔒 **Safe by default** | Unhandled errors never leak `error.message` or stack traces. |
+| 🌍 **Localization and tracing** | Translate `title` and `detail` per request; add the OpenTelemetry `traceId`. |
+| 🪶 **Zero runtime dependencies** | `hono` is the only required peer. Runs on Cloudflare Workers, Deno, Bun and Node.js. |
 
 ## Install
 
-```bash
-npm install hono-problem-details
+```sh
+npm install hono-problem-details   # or: pnpm add / bun add / deno add npm:hono-problem-details
 ```
 
-### Requirements
+| Requirement | Version |
+| --- | --- |
+| Hono | `>=4.13.7` (Hono 5 release candidates are tested in CI) |
+| Node.js | `>=22` (CI runs 22, 24 and 26) |
+| TypeScript | 5.0 or later. The published types are checked against 5.0 through 7.0 in CI. |
 
-- Hono `>= 4.12.27` (peer dependency; floor raised for upstream security fixes)
-- TypeScript `>= 5.0` — the published `.d.ts` files are CI-tested against TS 5.0, 5.4, 5.7, 5.9, 6.0, and 7.0 (native compiler). Older TS versions may work but are not verified.
-- Node.js `>= 22` (Node 20 reached end-of-life in April 2026; v0.6.0 raised the floor)
-
-## Quick Start
+## Quick start
 
 ```ts
 import { Hono } from "hono";
 import { HTTPException } from "hono/http-exception";
-import { problemDetailsHandler } from "hono-problem-details";
+import { problemDetails, problemDetailsHandler } from "hono-problem-details";
 
 const app = new Hono();
 
 app.onError(problemDetailsHandler());
 
-app.get("/not-found", (c) => {
-  throw new HTTPException(404, { message: "Resource not found" });
+app.get("/orders/:id", (c) => {
+	throw problemDetails({ status: 404, detail: `Order ${c.req.param("id")} does not exist` });
 });
 
-// Response:
-// HTTP/1.1 404 Not Found
-// Content-Type: application/problem+json; charset=utf-8
-// {
-//   "type": "about:blank",
-//   "status": 404,
-//   "title": "Not Found",
-//   "detail": "Resource not found"
-// }
+app.get("/admin", () => {
+	throw new HTTPException(403, { message: "Admins only" });
+});
 ```
 
-## Patterns
+```http
+HTTP/1.1 404 Not Found
+Content-Type: application/problem+json; charset=utf-8
 
-Common error shapes for day-to-day API work. Validation errors are covered separately by the
-[Zod](#zod-validator-integration) / [Valibot](#valibot-validator-integration) / [Standard Schema](#standard-schema-integration)
-hooks — this section is for errors you throw yourself.
+{
+  "type": "about:blank",
+  "status": 404,
+  "title": "Not Found",
+  "detail": "Order 42 does not exist"
+}
+```
+
+`title` defaults to the reason phrase for `status`. Pass `autoInstance: true` to the handler to
+fill `instance` from the request path.
+
+## Throwing errors
+
+`problemDetails()` builds an error you can throw from any handler or middleware. Put your own
+fields in `extensions`; they are flattened to the top level of the body, and the standard fields
+always win on a name clash.
 
 ```ts
 import { problemDetails } from "hono-problem-details";
-```
 
-### Unauthorized — 401
-
-```ts
 throw problemDetails({
-  status: 401,
-  title: "Unauthorized",
-  detail: "Missing or invalid credentials",
-  type: "https://api.example.com/problems/unauthorized",
+	status: 429,
+	type: "https://api.example.com/problems/rate-limited",
+	detail: "Request quota exceeded",
+	extensions: { retryAfter: 60, remaining: 0 },
 });
+// { "type": "https://api.example.com/problems/rate-limited", "status": 429,
+//   "title": "Too Many Requests", "detail": "Request quota exceeded",
+//   "retryAfter": 60, "remaining": 0 }
 ```
 
-Clients key off `type` to trigger a re-auth flow — no need to parse `detail`.
+Give domain errors their own `type` URI so clients can tell them apart without parsing `detail`.
+`about:blank` is fine for generic errors where the status code says enough. The
+[guide](docs/guide.md#common-error-patterns) has ready-made examples for 401, 403, 404, 409 and 429.
 
-### Forbidden — 403
+### A registry for your API's errors
 
-```ts
-throw problemDetails({
-  status: 403,
-  title: "Forbidden",
-  detail: `User ${userId} cannot access resource ${resourceId}`,
-  type: "https://api.example.com/problems/forbidden",
-  extensions: { requiredRole: "admin" },
-});
-```
-
-### Not Found — 404
-
-```ts
-throw problemDetails({
-  status: 404,
-  title: "Not Found",
-  detail: `Order ${orderId} does not exist`,
-  instance: `/orders/${orderId}`,
-});
-```
-
-`instance` points at the specific occurrence — clients can use it as a key for retry logic
-or deduplication.
-
-> **Auto-fill shortcuts.** `title` is optional — when omitted, the standard HTTP reason phrase
-> for `status` is used (`404` → `"Not Found"`). Similarly, `instance` can be populated from
-> the request path automatically via `problemDetailsHandler({ autoInstance: true })`. Both
-> shortcuts skip the boilerplate in the example above; explicit values always win.
-
-### Conflict — 409
-
-```ts
-throw problemDetails({
-  status: 409,
-  title: "Order Conflict",
-  detail: `Order ${orderId} already exists`,
-  type: "https://api.example.com/problems/order-conflict",
-  instance: `/orders/${orderId}`,
-});
-```
-
-Domain conflicts should always carry a project-specific `type` URI. `about:blank` is fine for
-generic 4xx/5xx but loses its value the moment a client needs to distinguish two conflicts.
-
-### Too Many Requests — 429
-
-```ts
-throw problemDetails({
-  status: 429,
-  title: "Too Many Requests",
-  detail: "Request quota exceeded",
-  type: "https://api.example.com/problems/rate-limited",
-  extensions: { retryAfter: 60, quota: 1000, remaining: 0 },
-});
-```
-
-Rate-limit metadata goes in `extensions` — clients read it straight from the body instead
-of juggling `Retry-After` headers.
-
-## Unhandled Errors — 500
-
-Anything thrown that isn't a `ProblemDetailsError` or `HTTPException` (and isn't matched by
-`mapError`) becomes a generic 500. `detail` is **always** the constant string
-`"An unexpected error occurred"` — never the raw `error.message` or stack — so UIs that
-render `detail` verbatim cannot leak server internals.
-
-```ts
-app.get("/boom", () => {
-  throw new Error("DB connection lost: ECONNREFUSED");
-});
-
-// HTTP/1.1 500 Internal Server Error
-// Content-Type: application/problem+json; charset=utf-8
-// {
-//   "type": "about:blank",
-//   "status": 500,
-//   "title": "Internal Server Error",
-//   "detail": "An unexpected error occurred"
-// }
-```
-
-In development, set `includeStack: true` to surface the stack trace as a top-level `stack`
-extension member. `detail` stays constant either way — read the stack from `body.stack`:
-
-```ts
-problemDetailsHandler({
-  includeStack: process.env.NODE_ENV !== "production",
-});
-
-// HTTP/1.1 500 Internal Server Error
-// {
-//   "type": "about:blank",
-//   "status": 500,
-//   "title": "Internal Server Error",
-//   "detail": "An unexpected error occurred",
-//   "stack": "Error: DB connection lost: ECONNREFUSED\n    at ..."
-// }
-```
-
-Keep `includeStack` off in production — stack traces should not leave the server even via
-opt-in extension fields.
-
-Unlike Hono's default error handler, `problemDetailsHandler()` does not log anything. Pass
-`onUnhandledError` to log (or report) errors that fall through to the generic 500. It is not
-called for `ProblemDetailsError`, `HTTPException`, or errors matched by `mapError`:
-
-```ts
-app.onError(
-  problemDetailsHandler({
-    onUnhandledError: (err) => console.error(err),
-  }),
-);
-```
-
-## Extension Members
-
-Extension members are flattened to top level per RFC 9457:
-
-```ts
-throw problemDetails({
-  status: 422,
-  title: "Validation Error",
-  extensions: {
-    errors: [
-      { field: "email", message: "must be a valid email" },
-    ],
-  },
-});
-
-// Response body:
-// {
-//   "type": "about:blank",
-//   "status": 422,
-//   "title": "Validation Error",
-//   "errors": [{ "field": "email", "message": "must be a valid email" }]
-// }
-```
-
-## Problem Type Registry
-
-Pre-define your API's error types for type-safe error creation:
+When the same error is thrown from more than one place, define it once:
 
 ```ts
 import { createProblemTypeRegistry } from "hono-problem-details";
 
-const problems = createProblemTypeRegistry({
-  ORDER_CONFLICT: {
-    type: "https://api.example.com/problems/order-conflict",
-    status: 409,
-    title: "Order Conflict",
-  },
-  RATE_LIMITED: {
-    type: "https://api.example.com/problems/rate-limited",
-    status: 429,
-    title: "Too Many Requests",
-  },
-});
-
-// Type-safe error creation
-app.post("/orders", (c) => {
-  throw problems.create("ORDER_CONFLICT", {
-    detail: `Order ${id} already exists`,
-    instance: `/orders/${id}`,
-  });
-});
-
-// With extensions
-throw problems.create("RATE_LIMITED", {
-  extensions: { retryAfter: 60 },
-});
-```
-
-### Auto-deriving a `code` extension
-
-Pass `{ autoCode: true }` to derive a `code` extension from each registry key, so clients can
-`switch` on a short flat string instead of parsing the `type` URI:
-
-```ts
 const problems = createProblemTypeRegistry(
-  {
-    ORDER_CONFLICT: {
-      type: "https://api.example.com/problems/order-conflict",
-      status: 409,
-      title: "Order Conflict",
-    },
-  },
-  { autoCode: true },
+	{
+		ORDER_CONFLICT: {
+			type: "https://api.example.com/problems/order-conflict",
+			status: 409,
+			title: "Order Conflict",
+		},
+	},
+	{ autoCode: true }, // adds "code": "order-conflict" to every response
 );
 
-const error = problems.create("ORDER_CONFLICT");
-error.problemDetails.extensions; // { code: "order-conflict" }
+app.post("/orders", () => {
+	throw problems.create("ORDER_CONFLICT", { detail: "Order 42 already exists" });
+});
 ```
 
-The default transformation lowercases, collapses runs of underscores into a single hyphen, and
-strips leading/trailing hyphens (`V2_AUTH` → `v2-auth`, `AUTH__TOKEN_EXPIRED` → `auth-token-expired`,
-`_AUTH_` → `auth`). Keys are expected to be `SCREAMING_SNAKE_CASE`.
+Keys are type-checked, so a typo fails at compile time. See the guide for
+[how `code` is derived](docs/guide.md#the-code-extension) and when to prefer `problemDetails()`.
 
-Two overrides take priority over the derived value, in this order:
+### Unhandled errors
 
-1. An explicit `code` on the registry definition (emitted even without `autoCode`):
-   ```ts
-   createProblemTypeRegistry(
-     {
-       ORDER_CONFLICT: {
-         type: "https://api.example.com/problems/order-conflict",
-         status: 409,
-         title: "Order Conflict",
-         code: "legacy/order_conflict",
-       },
-     },
-     { autoCode: true },
-   );
-   ```
-2. `extensions.code` passed to `.create()`, which wins over both the derived value and an
-   explicit registry `code`.
+Anything else that is thrown becomes a 500 whose `detail` is always `"An unexpected error
+occurred"`, so a UI that shows `detail` cannot leak internals. The handler does not log, so pass
+`onUnhandledError` to keep a record:
 
-`get(key)` returns the same resolved `code` that `create(key)` emits, so docs or schemas built
-from the registry stay in sync with the responses.
+```ts
+import { problemDetailsHandler } from "hono-problem-details";
 
-### When to use the registry vs `problemDetails()`
+app.onError(
+	problemDetailsHandler({
+		onUnhandledError: (err) => console.error(err),
+		includeStack: process.env.NODE_ENV !== "production", // adds "stack" in development only
+	}),
+);
+```
 
-Reach for `createProblemTypeRegistry` when your API has a fixed set of domain errors and you
-want one source of truth for `type` / `status` / `title`. It pays off the moment the same error
-is thrown from more than one handler — renames and URI changes happen in one place.
+To turn your own error classes into problems, use [`mapError`](#handler-options).
 
-Use `problemDetails()` directly for one-off errors, prototypes, or generic 4xx/5xx where
-`about:blank` is the right `type`. RFC 9457 explicitly allows `about:blank` when the HTTP status
-code alone is enough context — don't force a URI just to have one.
+## Validation errors
 
-## Zod Validator Integration
+Each validator hook returns a 422 problem with an `errors` array:
 
 ```ts
 import { zValidator } from "@hono/zod-validator";
 import { zodProblemHook } from "hono-problem-details/zod";
 import { z } from "zod";
 
-const schema = z.object({
-  email: z.string().email(),
-  age: z.number().positive(),
-});
+const schema = z.object({ email: z.email(), age: z.number().positive() });
 
 app.post("/users", zValidator("json", schema, zodProblemHook()), (c) => {
-  const data = c.req.valid("json");
-  // ...
-});
-
-// Validation error response:
-// HTTP/1.1 422 Unprocessable Content
-// Content-Type: application/problem+json; charset=utf-8
-// {
-//   "type": "about:blank",
-//   "status": 422,
-//   "title": "Validation Error",
-//   "detail": "Request validation failed",
-//   "errors": [{ "field": "email", "message": "Invalid email", "code": "invalid_string" }]
-// }
-```
-
-By default the hooks build the response themselves, so `problemDetailsHandler` options (`typePrefix`, `defaultType`, `localize`, `autoInstance`, `otelApi`) do not apply to validation errors. Pass `delegateToHandler: true` to any of the validator hooks (`zodProblemHook`, `valibotProblemHook`, `standardSchemaProblemHook`) to throw a `ProblemDetailsError` instead and let the handler produce the response. The handler options only apply with `app.onError(problemDetailsHandler(...))`; without it, Hono's default error handler falls back to `ProblemDetailsError.getResponse()` and returns the plain 422 body:
-
-```ts
-app.onError(problemDetailsHandler({ typePrefix: "https://example.com/problems", autoInstance: true }));
-
-app.post("/users", zValidator("json", schema, zodProblemHook({ delegateToHandler: true })), (c) => {
-  // ...
-});
-// type: "https://example.com/problems/unprocessable-content", instance: "/users"
-```
-
-## Valibot Validator Integration
-
-```ts
-import { vValidator } from "@hono/valibot-validator";
-import { valibotProblemHook } from "hono-problem-details/valibot";
-import * as v from "valibot";
-
-const schema = v.object({
-  email: v.pipe(v.string(), v.email()),
-  age: v.pipe(v.number(), v.minValue(1)),
-});
-
-app.post("/users", vValidator("json", schema, valibotProblemHook()), (c) => {
-  const data = c.req.valid("json");
-  // ...
+	const user = c.req.valid("json");
+	return c.json(user, 201);
 });
 ```
 
-## Standard Schema Integration
-
-Works with any [Standard Schema](https://standardschema.dev/) compatible library (Zod, Valibot, ArkType, etc.):
-
-```ts
-import { sValidator } from "@hono/standard-validator";
-import { standardSchemaProblemHook } from "hono-problem-details/standard-schema";
-import { z } from "zod"; // or valibot, arktype, etc.
-
-const schema = z.object({
-  email: z.string().email(),
-});
-
-app.post("/users", sValidator("json", schema, standardSchemaProblemHook()), (c) => {
-  const data = c.req.valid("json");
-  // ...
-});
+```json
+{
+  "type": "about:blank",
+  "status": 422,
+  "title": "Validation Error",
+  "detail": "Request validation failed",
+  "errors": [{ "field": "email", "message": "Invalid email address", "code": "invalid_format" }]
+}
 ```
 
-## OpenAPI Integration
+| Library | Validator | Hook |
+| --- | --- | --- |
+| Zod 3.25+ or 4 | `@hono/zod-validator` | `zodProblemHook` from `hono-problem-details/zod` |
+| Valibot 1 | `@hono/valibot-validator` | `valibotProblemHook` from `hono-problem-details/valibot` |
+| Any [Standard Schema](https://standardschema.dev/) library (ArkType and others) | `@hono/standard-validator` | `standardSchemaProblemHook` from `hono-problem-details/standard-schema` |
 
-> **Peer dependencies**: `./openapi` requires `@hono/zod-openapi@^1.0.0`, which in turn
-> requires `zod@^4.0.0`. The base `./zod` integration (validator hook) works with both
-> `zod@^3.25.0` and `zod@^4.0.0` — the version constraint above only applies when you import
-> from `hono-problem-details/openapi`.
+The hooks build the response themselves, so handler options such as `typePrefix`, `localize` and
+`otelApi` do not apply. Pass `{ delegateToHandler: true }` to a hook to send validation errors
+through `problemDetailsHandler` instead.
 
-> **Keep one copy of `@asteasolutions/zod-to-openapi`**: `@hono/zod-openapi` depends on it, and
-> each installed copy keeps its own `.openapi()` metadata registry. If a schema is built against
-> one copy (for example, in a pnpm monorepo package that pins a different `zod` version) and the
-> document is generated by an `OpenAPIHono` that uses another, the metadata that schema got from
-> `.openapi()` (`title`, `description`, `example`) is missing from the generated document. In the
-> layouts we tested this raised no error; descriptions set with `.describe()` were kept. This
-> applies to any schema built against the other copy, not only the ones from this package. Align
-> the `zod` and `@hono/zod-openapi` versions across packages, and any direct dependency on
-> `@asteasolutions/zod-to-openapi`, so that one copy is installed (check with
-> `npm ls @asteasolutions/zod-to-openapi` or `pnpm why @asteasolutions/zod-to-openapi`).
+## OpenAPI
 
-Use with `@hono/zod-openapi` to document Problem Details error responses in your OpenAPI spec:
+With `@hono/zod-openapi`, document error responses with the same schema the runtime uses:
 
 ```ts
-import { OpenAPIHono, createRoute, z } from "@hono/zod-openapi";
-import { problemDetailsHandler } from "hono-problem-details";
-import {
-  createProblemDetailsSchema,
-  getProblemDetailsSchema,
-  problemDetailsResponse,
-} from "hono-problem-details/openapi";
+import { createRoute, z } from "@hono/zod-openapi";
+import { problemDetailsResponse } from "hono-problem-details/openapi";
 
-const app = new OpenAPIHono();
-app.onError(problemDetailsHandler());
-
-// Use problemDetailsResponse() in route definitions
 const route = createRoute({
-  method: "get",
-  path: "/users/{id}",
-  request: {
-    params: z.object({ id: z.string() }),
-  },
-  responses: {
-    200: {
-      content: {
-        "application/json": {
-          schema: z.object({ id: z.string(), name: z.string() }),
-        },
-      },
-      description: "User found",
-    },
-    404: problemDetailsResponse(404),
-    422: problemDetailsResponse(422, "Validation Error"),
-  },
-});
-
-// Need the schema itself? Call the factory:
-const ProblemDetailsSchema = getProblemDetailsSchema();
-
-// With extension members
-const errorWithExtensions = createProblemDetailsSchema(
-  z.object({
-    errors: z.array(z.object({ field: z.string(), message: z.string() })),
-  }),
-);
-// Use: problemDetailsResponse(422, "Validation Error", errorWithExtensions)
-```
-
-> **Migrating from v0.6.x**: `ProblemDetailsSchema` (the const export) was removed
-> in v0.7.0. Replace `import { ProblemDetailsSchema }` with
-> `import { getProblemDetailsSchema }` and call it where you previously read
-> the const. The factory is memoized — repeat calls return the same instance.
-> See [ADR-0004](./docs/adr/0004-defer-openapi-schema-construction-via-factory.md)
-> for the bundler-related reason this changed.
-
-### Without Zod: plain JSON Schema
-
-Not on Zod? `hono-problem-details/openapi-json-schema` emits the same Problem Details
-schema as **plain JSON Schema** (draft 2020-12, the OpenAPI 3.1 base dialect) with zero
-dependencies. It works with any documentation layer that accepts raw JSON Schema — e.g.
-[`hono-openapi`](https://github.com/rhinobase/hono-openapi) on a Valibot, ArkType, or
-typia stack:
-
-```ts
-import { describeRoute } from "hono-openapi";
-import {
-  problemDetailsJsonSchema,
-  problemDetailsResponseJsonSchema,
-} from "hono-problem-details/openapi-json-schema";
-
-app.post(
-  "/reservations",
-  describeRoute({
-    responses: {
-      409: problemDetailsResponseJsonSchema(409, "Slot already taken"),
-      422: problemDetailsResponseJsonSchema(422),
-    },
-  }),
-  // ...
-);
-
-// Need the schema itself? With typed extension members:
-const schema = problemDetailsJsonSchema({
-  extensions: {
-    conflictingResources: { type: "array", items: { type: "string" } },
-  },
-});
-// Use: problemDetailsResponseJsonSchema(409, "Slot already taken", schema)
-```
-
-Extension members merge at the top level, and standard RFC 9457 fields win on key
-collision — the same rule the Zod helpers and the runtime follow
-([ADR-0002](./docs/adr/0002-extension-flatten-with-standard-field-precedence.md)).
-Keys the runtime strips as prototype-pollution guards (`__proto__`, `constructor`,
-`prototype`) are excluded too, so the schema never documents a member that real
-responses omit. Each call returns a fresh object with extension schemas cloned, so
-you can safely tweak the result (e.g. push extra keys into `required`) without
-affecting other call sites or your own input.
-
-## Localization
-
-Use the `localize` callback to translate `title` and `detail` based on the request context.
-Return a partial patch with just the fields you want to override — everything else falls
-through unchanged. Returning nothing (or `undefined`) leaves the response untouched.
-
-```ts
-problemDetailsHandler({
-  localize: (pd, c) => {
-    const lang = c.req.header("Accept-Language");
-    if (lang?.startsWith("ja")) {
-      return { title: translate("ja", pd.title) };
-    }
-    return pd;
-  },
+	method: "get",
+	path: "/users/{id}",
+	request: { params: z.object({ id: z.string() }) },
+	responses: {
+		200: {
+			description: "User found",
+			content: { "application/json": { schema: z.object({ id: z.string() }) } },
+		},
+		404: problemDetailsResponse(404),
+		422: problemDetailsResponse(422, "Validation Error"),
+	},
 });
 ```
 
-The callback receives the fully-built `ProblemDetails` object and the Hono `Context`, allowing access to headers like `Accept-Language`. Return a new `ProblemDetails` with translated fields.
+Not on Zod? `hono-problem-details/openapi-json-schema` emits the same schema as plain JSON Schema
+(draft 2020-12) with no dependencies, for tools such as
+[`hono-openapi`](https://github.com/rhinobase/hono-openapi). The guide covers
+[extension schemas, both flavors and version notes](docs/guide.md#openapi).
 
-> **Note on extensions**: The patch is merged shallowly, so returning `extensions` replaces
-> all extension members (`code`, `traceId`, validation `errors`, ...). Spread the original
-> to keep them: `return { extensions: { ...pd.extensions, hint: translate(lang, "hint") } }`.
-
-> **Note on caching**: If your responses vary by `Accept-Language`, add `Vary: Accept-Language`
-> from your own middleware so CDNs and browser caches don't serve the wrong translation.
-> This middleware intentionally does not set `Vary` — error handlers shouldn't mutate
-> request-scope headers that also apply to successful responses.
-
-> **Note on failures**: If your `localize` callback throws, the handler falls back to the
-> un-localized `ProblemDetails` and continues. Hono hands an error thrown from inside
-> `app.onError` back to `onError` (several times when middleware is present), and if it keeps
-> throwing, the request rejects, so the swallow is deliberate. Catch errors inside your
-> callback if you need to observe them.
-
-## OpenTelemetry Integration
-
-To enable OpenTelemetry instrumentation in problem details responses, pass the OpenTelemetry API as an option to the handler:
+## Localization and tracing
 
 ```ts
 import * as otelApi from "@opentelemetry/api";
+import { problemDetailsHandler } from "hono-problem-details";
 
-problemDetailsHandler({
-  otelApi,
-});
+app.onError(
+	problemDetailsHandler({
+		// Return only the fields to change; the rest is kept.
+		localize: (pd, c) =>
+			c.req.header("Accept-Language")?.startsWith("ja") ? { title: "見つかりません" } : undefined,
+		// Adds "traceId" when a span is active.
+		otelApi,
+	}),
+);
 ```
 
-When enabled, the handler adds a `traceId` extension member to every response it produces (thrown `ProblemDetailsError`s, `HTTPException`s, and unhandled errors) when a trace is active. Validation-hook responses (`zodProblemHook`, `valibotProblemHook`, `standardSchemaProblemHook`) are returned directly by the validator and never pass through the handler, so they do not carry `traceId` unless you set `delegateToHandler: true` (see [Zod Validator Integration](#zod-validator-integration)). 
-This allows clients to correlate errors with server-side traces for easier debugging.
+Read the [guide](docs/guide.md#localization) before you ship `localize`: it covers caching with
+`Vary`, extension members and what happens when the callback throws.
 
-## Handler Options
+## Handler options
 
-```ts
-problemDetailsHandler({
-  // Prefix for type URI (e.g., "https://api.example.com/problems")
-  typePrefix: "https://api.example.com/problems",
+| Option | Default | What it does |
+| --- | --- | --- |
+| `typePrefix` | none | Prefix for generated `type` URIs, for example `https://api.example.com/problems`. |
+| `defaultType` | `"about:blank"` | `type` used when a problem does not set one. |
+| `autoInstance` | `false` | Fill `instance` from `c.req.path` when it is not set. |
+| `includeStack` | `false` | Add the stack trace as a `stack` member on 500 responses. Development only. |
+| `mapError` | none | `(error) => ProblemDetailsInput \| undefined`. Turn your own errors into problems. |
+| `onUnhandledError` | none | `(error, c) => void`. Called for errors that become the generic 500. |
+| `localize` | none | `(pd, c) => Partial<ProblemDetails> \| undefined`. Translate `title` and `detail`. |
+| `otelApi` | none | The `@opentelemetry/api` module. Adds `traceId` to responses. |
 
-  // Default type URI (default: "about:blank")
-  defaultType: "about:blank",
+A callback that throws (`mapError`, `localize`, `onUnhandledError`) is ignored and the response is
+built as if it were not set.
 
-  // Include stack trace in `extensions.stack` on 500 responses (development only)
-  includeStack: process.env.NODE_ENV === "development",
+## The Hono family
 
-  // Populate `instance` from `c.req.path` when the thrown problem didn't specify one
-  autoInstance: true,
+These libraries share conventions and work together. hono-idempotency and hono-webhook-verify
+build their error responses with hono-problem-details when it is installed.
 
-  // Localize title/detail before sending the response.
-  // Return a partial patch — fields you omit fall through from the original.
-  localize: (pd, c) => {
-    const lang = c.req.header("Accept-Language") ?? "en";
-    return { title: `[${lang}] ${pd.title}` };
-  },
+| Package | What it does |
+| --- | --- |
+| **hono-problem-details** | RFC 9457 error responses (this package) |
+| [hono-idempotency](https://github.com/paveg/hono-idempotency) | Stripe-style `Idempotency-Key` handling with pluggable stores |
+| [hono-webhook-verify](https://github.com/paveg/hono-webhook-verify) | Webhook signature checks for Stripe, GitHub, Slack and more |
+| [hono-cf-access](https://github.com/paveg/hono-cf-access) | Country and ASN blocking and maintenance mode on Cloudflare Workers |
 
-  // Called for errors that become the generic 500 (not ProblemDetailsError, HTTPException,
-  // or mapError results). The handler doesn't log by default; use this to restore logging.
-  // A throwing callback is swallowed; the return value is not awaited.
-  onUnhandledError: (err, c) => console.error(err),
+## Documentation
 
-  // Custom error mapping. A throwing callback is silently swallowed
-  // and the error is handled as if mapError returned undefined.
-  mapError: (error) => {
-    if (error instanceof MyCustomError) {
-      return {
-        status: error.statusCode,
-        title: error.name,
-        detail: error.message,
-      };
-    }
-    return undefined; // fallback to default handling
-  },
-});
-```
+- [Guide](docs/guide.md): error patterns, the registry `code`, OpenAPI details, localization notes
+- [Architecture decision records](docs/adr/): why the library behaves as it does
+- [llms.txt](llms.txt): a short reference for AI coding assistants
+- [Changelog](CHANGELOG.md) · [Contributing](CONTRIBUTING.md) · [Security policy](SECURITY.md)
 
-> **Note on a throw after `await next()`**: the route's response already exists at that point, and
-> Hono copies its headers onto whatever `onError` returns, except `Content-Type`. Behind `compress()`,
-> this can send `Content-Encoding: gzip` on an uncompressed problem body, which clients cannot decode.
-> Any `onError` handler is affected, not only this one. To avoid it, throw before the response is
-> produced, or register `compress()` outside the middleware that throws.
-
-## Used By
-
-The following Hono middleware libraries use `hono-problem-details` as an optional dependency for RFC 9457 error responses:
-
-- [hono-idempotency](https://github.com/paveg/hono-idempotency) — Idempotency key middleware for Hono
-- [hono-webhook-verify](https://github.com/paveg/hono-webhook-verify) — Webhook signature verification middleware for Hono
-- [hono-cf-access](https://github.com/paveg/hono-cf-access) — Country / ASN blocking and maintenance mode via Cloudflare Workers `request.cf`
+If this saved you from hand-rolling RFC 9457 again, a ⭐ helps others find it.
 
 ## License
 
-MIT
+[MIT](LICENSE)

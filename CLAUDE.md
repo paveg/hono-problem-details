@@ -18,6 +18,9 @@ only required peer; every integration dependency is an optional peer.
 - pnpm test — vitest run (pnpm test:watch for watch mode)
 - pnpm lint / pnpm lint:fix — biome check
 - pnpm typecheck — tsc --noEmit
+- pnpm check:readme — type-checks every ```ts example in README.md and docs/guide.md against src/
+  (globals in scripts/readme-env.d.ts; mark a fence `ts no-check` to skip) and checks the README's
+  Hono/Node ranges match package.json. Runs in CI
 - pnpm knip — unused code/dependency detection (runs in CI)
 - pnpm build — tsup, ESM + CJS dual output
 - pnpm test:compat — type-compat check against dist (run pnpm build first)
