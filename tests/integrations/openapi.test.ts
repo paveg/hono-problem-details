@@ -293,7 +293,7 @@ describe("OpenAPI metadata (mutation testing)", () => {
 			createRoute({
 				method: "get",
 				path: "/err",
-				responses: { 400: response(400, schema) },
+				responses: { 400: response(400, undefined, schema) },
 			}),
 			// biome-ignore lint/suspicious/noExplicitAny: required by OpenAPIHono typing
 			(c) => c.json({} as any, 400),
