@@ -69,6 +69,24 @@ describe("problemDetailsJsonSchema", () => {
 		expect(schema.properties.retryAfter).toEqual({ type: "integer" });
 	});
 
+	it("JS6b: drops collisions with every standard field", () => {
+		const schema = problemDetailsJsonSchema({
+			extensions: {
+				type: { type: "integer" },
+				title: { type: "integer" },
+				detail: { type: "integer" },
+				instance: { type: "integer" },
+			},
+		});
+		const { type, title, detail, instance } = schema.properties;
+		expect([type, title, detail, instance].map((p) => p.type)).toEqual([
+			"string",
+			"string",
+			"string",
+			"string",
+		]);
+	});
+
 	it("JS7: returns a fresh object on every call", () => {
 		const first = problemDetailsJsonSchema();
 		first.properties.status = { type: "string" };

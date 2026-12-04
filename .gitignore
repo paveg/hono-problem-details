@@ -6,3 +6,5 @@ coverage/
 .npmrc
 .envrc
 .claude/settings.local.json
+reports/
+.stryker-tmp/

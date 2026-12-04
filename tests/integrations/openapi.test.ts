@@ -1,5 +1,5 @@
 import { createRoute, OpenAPIHono, z } from "@hono/zod-openapi";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { problemDetailsHandler } from "../../src/handler.js";
 import {
 	createProblemDetailsSchema,
@@ -275,5 +275,74 @@ describe("OpenAPI integration E2E", () => {
 		expect(response400).toBeDefined();
 		const content = (response400 as Record<string, unknown>)?.content as Record<string, unknown>;
 		expect(content?.["application/problem+json"]).toBeDefined();
+	});
+});
+
+describe("OpenAPI metadata (mutation testing)", () => {
+	// The base schema is memoized, so each test loads a fresh module and builds it itself.
+	const fresh = async () => {
+		vi.resetModules();
+		return import("../../src/integrations/openapi.js");
+	};
+	const docSchema = (
+		schema: z.ZodType,
+		response: typeof problemDetailsResponse = problemDetailsResponse,
+	) => {
+		const app = new OpenAPIHono();
+		app.openapi(
+			createRoute({
+				method: "get",
+				path: "/err",
+				responses: { 400: response(400, schema) },
+			}),
+			// biome-ignore lint/suspicious/noExplicitAny: required by OpenAPIHono typing
+			(c) => c.json({} as any, 400),
+		);
+		const doc = app.getOpenAPI31Document({
+			openapi: "3.1.0",
+			info: { title: "Test", version: "1.0.0" },
+		});
+		return (
+			(doc.paths?.["/err"]?.get?.responses?.["400"] as Record<string, unknown>)?.content as Record<
+				string,
+				{ schema: Record<string, unknown> }
+			>
+		)?.["application/problem+json"]?.schema;
+	};
+
+	it("O17: documents each standard field with its description and example", async () => {
+		const m = await fresh();
+		expect(docSchema(m.getProblemDetailsSchema(), m.problemDetailsResponse)).toMatchObject({
+			title: "ProblemDetails",
+			properties: {
+				type: { type: "string", description: "Problem type URI", example: "about:blank" },
+				status: { type: "integer", description: "HTTP status code", example: 400 },
+				title: {
+					type: "string",
+					description: "Short summary of the problem type",
+					example: "Bad Request",
+				},
+				detail: { type: "string", description: "Human-readable explanation" },
+				instance: { type: "string", description: "URI identifying the occurrence" },
+			},
+		});
+	});
+
+	it("O18: keeps every standard field when extensions collide with it", async () => {
+		const m = await fresh();
+		const schema = m.createProblemDetailsSchema(
+			z.object({
+				type: z.number(),
+				title: z.number(),
+				detail: z.number(),
+				instance: z.number(),
+			}),
+		);
+		expect(docSchema(schema, m.problemDetailsResponse)?.title).toBe("ProblemDetails");
+		const base = { type: "about:blank", status: 400, title: "Bad Request" };
+		expect(schema.safeParse({ ...base, detail: "d", instance: "/i" }).success).toBe(true);
+		for (const key of ["type", "title", "detail", "instance"]) {
+			expect(schema.safeParse({ ...base, [key]: 1 }).success, key).toBe(false);
+		}
 	});
 });
