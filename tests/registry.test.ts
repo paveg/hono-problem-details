@@ -201,3 +201,19 @@ describe("createProblemTypeRegistry with autoCode", () => {
 		expect(registry.get("LEGACY_ERROR").code).toBe("legacy/error_code");
 	});
 });
+
+describe("createProblemTypeRegistry edge cases (mutation testing)", () => {
+	it("R21: autoCode strips runs of leading and trailing hyphens", () => {
+		const registry = createProblemTypeRegistry(
+			{ "--AUTH--": { type: "https://example.com/auth", status: 401, title: "Auth" } },
+			{ autoCode: true },
+		);
+		expect(registry.create("--AUTH--").problemDetails.extensions).toEqual({ code: "auth" });
+	});
+
+	it("R22: get() returns the definition without a code key when none applies", () => {
+		const definition = { type: "https://example.com/a", status: 400, title: "A" };
+		const registry = createProblemTypeRegistry({ A: definition });
+		expect(registry.get("A")).toStrictEqual(definition);
+	});
+});

@@ -19,6 +19,7 @@ pnpm install
 | `pnpm lint` | Run Biome linter |
 | `pnpm lint:fix` | Auto-fix lint issues |
 | `pnpm typecheck` | Run TypeScript type check |
+| `pnpm mutation` | Run Stryker mutation testing (CI breaks below 95%) |
 | `pnpm build` | Build with tsup |
 
 ## Workflow

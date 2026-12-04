@@ -677,6 +677,22 @@ describe("problemDetailsHandler", () => {
 		expect(body.traceId).toBe("test-trace-id");
 	});
 
+	it("H44b: adds no traceId extension when there is no active span", async () => {
+		const seen: unknown[] = [];
+		const app = createApp({
+			otelApi: { trace: { getSpan: () => undefined }, context: { active: () => ({}) } },
+			localize: (pd) => {
+				seen.push(pd.extensions);
+				return pd;
+			},
+		});
+		app.get("/", () => {
+			throw new HTTPException(400);
+		});
+		await app.request("/");
+		expect(seen).toEqual([undefined]);
+	});
+
 	it("H45: does not populate traceId when OTelApi is not provided", async () => {
 		const app = createApp();
 		app.get("/", () => {

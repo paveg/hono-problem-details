@@ -47,8 +47,8 @@ const STATUS_SLUGS: Record<number, string> = Object.fromEntries(
 		phrase
 			.toLowerCase()
 			.replace(/'/g, "")
-			.replace(/[^a-z0-9]+/g, "-")
-			.replace(/^-|-$/g, ""),
+			// No phrase has two separators in a row or one at either end; tests check every slug.
+			.replace(/[^a-z0-9]/g, "-"),
 	]),
 );
 

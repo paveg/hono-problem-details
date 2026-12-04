@@ -67,3 +67,15 @@ describe("statusToSlug", () => {
 		}
 	});
 });
+
+describe("statusToSlug for every known status (mutation testing)", () => {
+	it("S9: every phrase becomes a kebab-case slug", () => {
+		const statuses = Array.from({ length: 500 }, (_, i) => i + 100).filter(
+			(s) => statusToPhrase(s) !== undefined,
+		);
+		expect(statuses.length).toBeGreaterThan(30);
+		for (const status of statuses) {
+			expect(statusToSlug(status)).toMatch(/^[a-z0-9]+(?:-[a-z0-9]+)*$/);
+		}
+	});
+});
