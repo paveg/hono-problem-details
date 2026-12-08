@@ -41,7 +41,7 @@ npm install hono-problem-details   # or: pnpm add / bun add / deno add npm:hono-
 
 | Requirement | Version |
 | --- | --- |
-| Hono | `>=4.13.7` (Hono 5 release candidates are tested in CI) |
+| Hono | `>=4.13.7` (Hono 4 and Hono 5 are tested in CI) |
 | Node.js | `>=22` (CI runs 22, 24 and 26) |
 | TypeScript | 5.0 or later. The published types are checked against 5.0 through 7.0 in CI. |
 
