@@ -99,8 +99,7 @@ jobs:
           restore-keys: |
             ${{ runner.os }}-pnpm-store-
       - run: pnpm install --frozen-lockfile
-      # Pinned until Hono 5 GA, then track ^5.
-      - run: pnpm add -D hono@5.0.0-rc.1
+      - run: pnpm add -D hono@^5
       - run: pnpm typecheck
       - run: pnpm vitest run
       - run: pnpm build
