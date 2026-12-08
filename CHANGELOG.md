@@ -1,5 +1,11 @@
 # hono-problem-details
 
+## 0.13.1
+
+### Patch Changes
+
+- [#257](https://github.com/paveg/hono-problem-details/pull/257) [`f4396ea`](https://github.com/paveg/hono-problem-details/commit/f4396ea160054bd037c35f07e98ff640a8446333) Thanks [@paveg](https://github.com/paveg)! - No breaking changes. Hono 5.0.0 is supported: the existing peer range `hono >=4.13.7` already admits it, and CI now tests against `hono@^5` instead of the 5.0.0 release candidate.
+
 ## 0.13.0
 
 ### Minor Changes
