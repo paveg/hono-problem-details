@@ -1,0 +1,6 @@
+{
+	"$schema": "./node_modules/@mizchi/mutator/schema/mutator.config.schema.json",
+	"include": ["src/**/*.ts"],
+	"exclude": ["src/index.ts", "src/types.ts"],
+	"thresholds": { "high": 100, "low": 95, "break": 95 }
+}

@@ -154,7 +154,14 @@ jobs:
           restore-keys: |
             ${{ runner.os }}-pnpm-store-
       - run: pnpm install --frozen-lockfile
-      # Stryker with the vitest runner; breaks below 95% (stryker.config.json).
+      # Verdicts are cached by source, test and dependency hashes, so a restored cache only skips
+      # mutants whose inputs are unchanged; the score still covers every mutant.
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
+        with:
+          path: .mutator
+          key: mutator-${{ github.sha }}
+          restore-keys: mutator-
+      # mutator needs Node 24+; breaks below 95% (mutator.config.json).
       - run: pnpm mutation
 
   ci-pass:
