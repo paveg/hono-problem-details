@@ -55,7 +55,7 @@ export function createProblemDetailsSchema<T extends z.ZodRawShape>(
 	);
 	// .extend() keeps the base title in today's @hono/zod-openapi; set it again so the doc does not
 	// depend on that.
-	// Stryker disable next-line ObjectLiteral: equivalent while .extend() keeps the title
+	// mutator-disable-next-line ObjectLiteral: equivalent while .extend() keeps the title
 	return getProblemDetailsSchema().extend(safeShape).openapi({ title: "ProblemDetails" });
 }
 
