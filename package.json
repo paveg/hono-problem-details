@@ -199,7 +199,7 @@
 			"lefthook"
 		],
 		"overrides": {
-			"vite@<7.3.7": "^7.3.7"
+			"vite@<7.3.8": "^7.3.8"
 		}
 	},
 	"publishConfig": {

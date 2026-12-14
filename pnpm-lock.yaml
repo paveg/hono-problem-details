@@ -5,7 +5,7 @@ settings:
   excludeLinksFromLockfile: false
 
 overrides:
-  vite@<7.3.7: ^7.3.7
+  vite@<7.3.8: ^7.3.8
 
 importers:
 
@@ -37,7 +37,7 @@ importers:
         version: 0.9.1(hono@4.13.23)(zod@4.6.7)
       '@mizchi/mutator':
         specifier: 0.5.7
-        version: 0.5.7(vite@7.3.7(jiti@2.7.0)(yaml@2.9.1))(vitest@5.1.2)
+        version: 0.5.7(vite@7.3.8(jiti@2.7.0)(yaml@2.9.1))(vitest@5.1.2)
       '@opentelemetry/api':
         specifier: ^1.0.0
         version: 1.10.0
@@ -67,7 +67,7 @@ importers:
         version: 1.5.0(typescript@6.0.3)
       vitest:
         specifier: ^5.1.2
-        version: 5.1.2(@opentelemetry/api@1.10.0)(@vitest/coverage-v8@5.1.2)(vite@7.3.7(jiti@2.7.0)(yaml@2.9.1))
+        version: 5.1.2(@opentelemetry/api@1.10.0)(@vitest/coverage-v8@5.1.2)(vite@7.3.8(jiti@2.7.0)(yaml@2.9.1))
       zod:
         specifier: ^4.0.0
         version: 4.6.7
@@ -508,7 +508,7 @@ packages:
     engines: {node: '>=24'}
     peerDependencies:
       '@playwright/test': '>=1.50.0'
-      vite: ^7.3.7
+      vite: ^7.3.8
     peerDependenciesMeta:
       '@playwright/test':
         optional: true
@@ -1240,7 +1240,7 @@ packages:
     resolution: {integrity: sha512-UGc97wUIy0Ji2+9GxzHEJiOhiwkaukgE7VYcUNnjpX3sWnwQ8XogmNXX4WyOukxYgKb8Nh2XFa7KId0ZjpmVhQ==}
     peerDependencies:
       msw: ^2.4.9 || ^3.0.0
-      vite: ^7.3.7
+      vite: ^7.3.8
     peerDependenciesMeta:
       msw:
         optional: true
@@ -1565,6 +1565,7 @@ packages:
   marked-terminal@7.3.0:
     resolution: {integrity: sha512-t4rBvPsHc57uE/2nJOLmMbZCQ4tgAccAED3ngXQqW6g+TxA488JzJ+FK3lQkzBQOI1mRV/r/Kq+1ZlJ4D0owQw==}
     engines: {node: '>=16.0.0'}
+    deprecated: Contains a bug, please upgrade to 7.3.1
     peerDependencies:
       marked: '>=1 <16'
 
@@ -1830,8 +1831,8 @@ packages:
     resolution: {integrity: sha512-OljLrQ9SQdOUqTaQxqL5dEfZWrXExyyWsozYlAWFawPVNuD83igl7uJD2RTkNMbniIYgt8l81eCJGIdQF7avLQ==}
     engines: {node: ^14.17.0 || ^16.13.0 || >=18.0.0}
 
-  vite@7.3.7:
-    resolution: {integrity: sha512-AHEzTORMbi7/7aXp7w7KZ5+DCUdSeLsJz0grY8xHpc9DHdYb0vQu6DqJfm2tOw3gDExNgPgnJTXxM6syYFHaCA==}
+  vite@7.3.8:
+    resolution: {integrity: sha512-3tTi78MAKhVk9h+YZVXMQ8POmneJuE97QUPAWtJghHzhH7BAyiqQOC2KZh1DWOsu/USB2cRXhznPByaabvYXfw==}
     engines: {node: ^20.19.0 || >=22.12.0}
     hasBin: true
     peerDependencies:
@@ -1886,7 +1887,7 @@ packages:
       '@vitest/ui': 5.1.2
       happy-dom: '*'
       jsdom: '*'
-      vite: ^7.3.7
+      vite: ^7.3.8
     peerDependenciesMeta:
       '@edge-runtime/vm':
         optional: true
@@ -2334,12 +2335,12 @@ snapshots:
     transitivePeerDependencies:
       - '@playwright/test'
 
-  '@mizchi/mutator-playwright@0.5.7(vite@7.3.7(jiti@2.7.0)(yaml@2.9.1))':
+  '@mizchi/mutator-playwright@0.5.7(vite@7.3.8(jiti@2.7.0)(yaml@2.9.1))':
     dependencies:
       '@mizchi/mutator-core': 0.5.7
       '@mizchi/test-impact': 0.5.7
     optionalDependencies:
-      vite: 7.3.7(jiti@2.7.0)(yaml@2.9.1)
+      vite: 7.3.8(jiti@2.7.0)(yaml@2.9.1)
 
   '@mizchi/mutator-typecheck@0.5.7':
     dependencies:
@@ -2351,16 +2352,16 @@ snapshots:
     dependencies:
       '@mizchi/mutator-core': 0.5.7
     optionalDependencies:
-      vitest: 5.1.2(@opentelemetry/api@1.10.0)(@vitest/coverage-v8@5.1.2)(vite@7.3.7(jiti@2.7.0)(yaml@2.9.1))
+      vitest: 5.1.2(@opentelemetry/api@1.10.0)(@vitest/coverage-v8@5.1.2)(vite@7.3.8(jiti@2.7.0)(yaml@2.9.1))
     transitivePeerDependencies:
       - '@playwright/test'
 
-  '@mizchi/mutator@0.5.7(vite@7.3.7(jiti@2.7.0)(yaml@2.9.1))(vitest@5.1.2)':
+  '@mizchi/mutator@0.5.7(vite@7.3.8(jiti@2.7.0)(yaml@2.9.1))(vitest@5.1.2)':
     dependencies:
       '@mizchi/mutator-bun': 0.5.7
       '@mizchi/mutator-core': 0.5.7
       '@mizchi/mutator-jest': 0.5.7
-      '@mizchi/mutator-playwright': 0.5.7(vite@7.3.7(jiti@2.7.0)(yaml@2.9.1))
+      '@mizchi/mutator-playwright': 0.5.7(vite@7.3.8(jiti@2.7.0)(yaml@2.9.1))
       '@mizchi/mutator-typecheck': 0.5.7
       '@mizchi/mutator-vitest': 0.5.7(vitest@5.1.2)
       '@mizchi/test-impact': 0.5.7
@@ -2754,7 +2755,7 @@ snapshots:
       obug: 3.0.0
       std-env: 4.3.0
       tinyrainbow: 3.2.1
-      vitest: 5.1.2(@opentelemetry/api@1.10.0)(@vitest/coverage-v8@5.1.2)(vite@7.3.7(jiti@2.7.0)(yaml@2.9.1))
+      vitest: 5.1.2(@opentelemetry/api@1.10.0)(@vitest/coverage-v8@5.1.2)(vite@7.3.8(jiti@2.7.0)(yaml@2.9.1))
 
   '@vitest/istanbul-lib-coverage@2.1.1': {}
 
@@ -2762,14 +2763,14 @@ snapshots:
     dependencies:
       '@vitest/istanbul-lib-coverage': 2.1.1
 
-  '@vitest/mocker@5.1.2(vite@7.3.7(jiti@2.7.0)(yaml@2.9.1))':
+  '@vitest/mocker@5.1.2(vite@7.3.8(jiti@2.7.0)(yaml@2.9.1))':
     dependencies:
       '@jridgewell/trace-mapping': 0.3.31
       '@vitest/spy': 5.1.2
       estree-walker: 3.0.3
       magic-string: 1.4.5
     optionalDependencies:
-      vite: 7.3.7(jiti@2.7.0)(yaml@2.9.1)
+      vite: 7.3.8(jiti@2.7.0)(yaml@2.9.1)
 
   '@vitest/spy@5.1.2': {}
 
@@ -3402,7 +3403,7 @@ snapshots:
 
   validate-npm-package-name@5.0.1: {}
 
-  vite@7.3.7(jiti@2.7.0)(yaml@2.9.1):
+  vite@7.3.8(jiti@2.7.0)(yaml@2.9.1):
     dependencies:
       esbuild: 0.28.2
       fdir: 6.5.0(picomatch@4.0.7)
@@ -3415,10 +3416,10 @@ snapshots:
       jiti: 2.7.0
       yaml: 2.9.1
 
-  vitest@5.1.2(@opentelemetry/api@1.10.0)(@vitest/coverage-v8@5.1.2)(vite@7.3.7(jiti@2.7.0)(yaml@2.9.1)):
+  vitest@5.1.2(@opentelemetry/api@1.10.0)(@vitest/coverage-v8@5.1.2)(vite@7.3.8(jiti@2.7.0)(yaml@2.9.1)):
     dependencies:
       '@types/chai': 5.2.3
-      '@vitest/mocker': 5.1.2(vite@7.3.7(jiti@2.7.0)(yaml@2.9.1))
+      '@vitest/mocker': 5.1.2(vite@7.3.8(jiti@2.7.0)(yaml@2.9.1))
       chai: 6.3.0
       es-module-lexer: 2.3.2
       expect-type: 1.4.0
@@ -3429,7 +3430,7 @@ snapshots:
       tinybench: 6.2.5
       tinyexec: 1.3.1
       tinyglobby: 0.2.17
-      vite: 7.3.7(jiti@2.7.0)(yaml@2.9.1)
+      vite: 7.3.8(jiti@2.7.0)(yaml@2.9.1)
       why-is-node-running: 3.2.1
     optionalDependencies:
       '@opentelemetry/api': 1.10.0
