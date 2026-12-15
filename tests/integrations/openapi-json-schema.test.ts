@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+
 import {
 	problemDetailsJsonSchema,
 	problemDetailsResponseJsonSchema,
@@ -125,7 +126,9 @@ describe("problemDetailsResponseJsonSchema", () => {
 	it("JS8: wraps the base schema under the problem+json content type", () => {
 		const response = problemDetailsResponseJsonSchema(422);
 		expect(response.description).toBe("Unprocessable Content");
-		expect(response.content["application/problem+json"].schema).toEqual(problemDetailsJsonSchema());
+		expect(response.content["application/problem+json"].schema).toEqual(
+			problemDetailsJsonSchema(),
+		);
 	});
 
 	it("JS9: uses the provided description over the status phrase", () => {

@@ -1,6 +1,8 @@
 pre-commit:
   parallel: true
   jobs:
-    - name: biome check
-      glob: "*.{js,ts,jsx,tsx,json}"
-      run: pnpm biome check --no-errors-on-unmatched {staged_files}
+    - name: oxlint
+      glob: "*.{js,mjs,cjs,ts,mts,cts,jsx,tsx}"
+      run: pnpm oxlint --deny-warnings {staged_files}
+    - name: oxfmt
+      run: pnpm oxfmt --check --no-error-on-unmatched-pattern {staged_files}

@@ -1,0 +1,58 @@
+{
+	"$schema": "./node_modules/oxlint/configuration_schema.json",
+	"plugins": ["typescript", "unicorn", "oxc", "import", "node", "vitest"],
+	"categories": {
+		"correctness": "error",
+		"suspicious": "warn"
+	},
+	"rules": {
+		"prefer-const": "error",
+		"no-var": "error",
+		"eqeqeq": [
+			"error",
+			"always",
+			{
+				"null": "ignore"
+			}
+		],
+		"no-sequences": [
+			"error",
+			{
+				"allowInParentheses": false
+			}
+		],
+		"typescript/consistent-type-imports": [
+			"error",
+			{
+				"disallowTypeAnnotations": false
+			}
+		],
+		"typescript/no-explicit-any": "error",
+		"typescript/no-empty-object-type": "error",
+		"typescript/no-non-null-assertion": "error",
+		"unicorn/prefer-node-protocol": "error",
+		"no-underscore-dangle": "off",
+		"unicorn/consistent-function-scoping": "off",
+		"vitest/no-conditional-expect": "off",
+		"vitest/require-mock-type-parameters": "off",
+		"vitest/valid-expect": [
+			"error",
+			{
+				"maxArgs": 2
+			}
+		],
+		"no-shadow": "off",
+		"unicorn/no-array-sort": "off",
+		"unicorn/no-array-reverse": "off",
+		"vitest/require-to-throw-message": "off"
+	},
+	"overrides": [
+		{
+			"files": ["benchmarks/**", "tests/type-compat/**"],
+			"rules": {
+				"no-new": "off"
+			}
+		}
+	],
+	"ignorePatterns": ["dist", ".mutator"]
+}

@@ -26,7 +26,7 @@ export interface ValidationHookOptions {
  * to avoid breaking legitimate i18n content; log consumers should apply their
  * own bidi-safe rendering.
  */
-// biome-ignore lint/suspicious/noControlCharactersInRegex: intentional stripping of C0 controls
+// oxlint-disable-next-line no-control-regex -- intentional stripping of C0 controls
 const CONTROL_CHAR_RE = /[\x00-\x1f\x7f]/g;
 
 function stripControlChars(input: string): string {

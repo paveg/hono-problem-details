@@ -16,7 +16,7 @@ pnpm install
 |---------|-------------|
 | `pnpm test` | Run tests |
 | `pnpm test:watch` | Run tests in watch mode |
-| `pnpm lint` | Run Biome linter |
+| `pnpm lint` | Run oxlint and check formatting with oxfmt |
 | `pnpm lint:fix` | Auto-fix lint issues |
 | `pnpm typecheck` | Run TypeScript type check |
 | `pnpm mutation` | Run mutation testing with mutator (Node 24+; CI breaks below 95%) |
@@ -34,7 +34,7 @@ pnpm install
 
 ## Code Style
 
-- **Biome** handles all formatting and linting (no ESLint or Prettier)
+- **oxlint** lints and **oxfmt** formats (no ESLint or Prettier)
 - Tabs for indentation, double quotes, semicolons always, 100-char line width
 - Comments: write "why", not "what"
 

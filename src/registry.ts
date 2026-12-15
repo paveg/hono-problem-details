@@ -87,7 +87,9 @@ export function createProblemTypeRegistry<K extends string>(
 		create: (key, createOptions) => {
 			const { code, ...definition } = resolved.get(key) ?? ({} as ProblemTypeDefinition);
 			const extensions =
-				code !== undefined ? { code, ...createOptions?.extensions } : createOptions?.extensions;
+				code !== undefined
+					? { code, ...createOptions?.extensions }
+					: createOptions?.extensions;
 			return new ProblemDetailsError({ ...definition, ...createOptions, extensions });
 		},
 		get: (key) => resolved.get(key) as ProblemTypeDefinition,

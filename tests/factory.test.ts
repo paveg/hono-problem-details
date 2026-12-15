@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+
 import { ProblemDetailsError } from "../src/error.js";
 import { problemDetails } from "../src/factory.js";
 
@@ -42,7 +43,9 @@ describe("problemDetails factory", () => {
 	it("F4: getResponse() returns correct Content-Type and JSON body", async () => {
 		const error = problemDetails({ status: 400 });
 		const response = error.getResponse();
-		expect(response.headers.get("Content-Type")).toBe("application/problem+json; charset=utf-8");
+		expect(response.headers.get("Content-Type")).toBe(
+			"application/problem+json; charset=utf-8",
+		);
 		const body = await response.json();
 		expect(body.type).toBe("about:blank");
 		expect(body.status).toBe(400);
@@ -110,7 +113,9 @@ describe("problemDetails factory", () => {
 	it("F11: getResponse() includes charset=utf-8 in Content-Type", async () => {
 		const error = problemDetails({ status: 400 });
 		const response = error.getResponse();
-		expect(response.headers.get("Content-Type")).toBe("application/problem+json; charset=utf-8");
+		expect(response.headers.get("Content-Type")).toBe(
+			"application/problem+json; charset=utf-8",
+		);
 	});
 
 	it("F12: getResponse() clamps out-of-range status to 500", () => {

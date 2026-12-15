@@ -1,0 +1,8 @@
+{
+	"$schema": "./node_modules/oxfmt/configuration_schema.json",
+	"useTabs": true,
+	"printWidth": 100,
+	"sortImports": true,
+	"sortPackageJson": false,
+	"ignorePatterns": ["dist", ".mutator", "pnpm-lock.yaml", "**/*.md", "**/*.yml", "**/*.yaml"]
+}

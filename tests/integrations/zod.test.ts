@@ -2,6 +2,7 @@ import { zValidator } from "@hono/zod-validator";
 import { Hono } from "hono";
 import { describe, expect, it } from "vitest";
 import { z } from "zod";
+
 import { problemDetailsHandler } from "../../src/handler.js";
 import { zodProblemHook } from "../../src/integrations/zod.js";
 
@@ -137,7 +138,7 @@ describe("zodProblemHook", () => {
 		});
 		expect(res.status).toBe(422);
 		const body = (await res.json()) as { errors: { field: string; message: string }[] };
-		// biome-ignore lint/suspicious/noControlCharactersInRegex: assertion target
+		// oxlint-disable-next-line no-control-regex -- assertion target
 		const ctrlRe = /[\x00-\x1f\x7f]/;
 		for (const err of body.errors) {
 			expect(err.field).not.toMatch(ctrlRe);
@@ -220,7 +221,7 @@ describe("zodProblemHook", () => {
 		});
 		expect(res.status).toBe(422);
 		const body = (await res.json()) as { errors: { field: string; message: string }[] };
-		// biome-ignore lint/suspicious/noControlCharactersInRegex: assertion target
+		// oxlint-disable-next-line no-control-regex -- assertion target
 		const ctrlRe = /[\x00-\x1f\x7f]/;
 		for (const err of body.errors) {
 			expect(err.field).not.toMatch(ctrlRe);
