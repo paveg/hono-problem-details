@@ -55,7 +55,9 @@ describe("openapi factory — lazy construction (ADR-0004)", () => {
 		vi.resetModules();
 		const mod = await import("../../src/integrations/openapi.js");
 		const response = mod.problemDetailsResponse(500);
-		expect(response.content["application/problem+json"].schema).toBe(mod.getProblemDetailsSchema());
+		expect(response.content["application/problem+json"].schema).toBe(
+			mod.getProblemDetailsSchema(),
+		);
 	});
 
 	it("L5: `problemDetailsResponse()` invocation alone does not call `.openapi()` more than once per memoized build", async () => {

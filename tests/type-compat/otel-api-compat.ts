@@ -1,4 +1,5 @@
 import type * as otelApi from "@opentelemetry/api";
+
 import type { OtelApiLike } from "../../src/types.js";
 
 /**

@@ -3,6 +3,7 @@ import { basicAuth } from "hono/basic-auth";
 import { bearerAuth } from "hono/bearer-auth";
 import { HTTPException } from "hono/http-exception";
 import { describe, expect, it, vi } from "vitest";
+
 import { problemDetails } from "../src/factory.js";
 import { problemDetailsHandler } from "../src/handler.js";
 import { createProblemTypeRegistry } from "../src/registry.js";
@@ -311,7 +312,7 @@ describe("problemDetailsHandler", () => {
 	it("H18: falls back to about:blank when typePrefix is set but status is unknown", async () => {
 		const app = createApp({ typePrefix: "https://api.example.com/problems" });
 		app.get("/", () => {
-			// biome-ignore lint/suspicious/noExplicitAny: testing with non-standard status code
+			// oxlint-disable-next-line typescript/no-explicit-any -- testing with non-standard status code
 			throw new HTTPException(599 as any);
 		});
 		const res = await app.request("/");
@@ -325,7 +326,7 @@ describe("problemDetailsHandler", () => {
 			defaultType: "https://api.example.com/problems/unknown",
 		});
 		app.get("/", () => {
-			// biome-ignore lint/suspicious/noExplicitAny: testing with non-standard status code
+			// oxlint-disable-next-line typescript/no-explicit-any -- testing with non-standard status code
 			throw new HTTPException(599 as any);
 		});
 		const res = await app.request("/");
@@ -1120,7 +1121,9 @@ describe("problemDetailsHandler", () => {
 				"Content-Signature",
 				"Repr-Digest",
 			];
-			const res = await requestWithResHeaders(Object.fromEntries(names.map((name) => [name, "v"])));
+			const res = await requestWithResHeaders(
+				Object.fromEntries(names.map((name) => [name, "v"])),
+			);
 			for (const name of names) {
 				expect(res.headers.get(name), name).toBeNull();
 			}

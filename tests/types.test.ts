@@ -1,4 +1,5 @@
 import { describe, expectTypeOf, it } from "vitest";
+
 import type { ProblemDetailsError } from "../src/error.js";
 import { problemDetails } from "../src/factory.js";
 import type {
@@ -56,7 +57,7 @@ describe("ProblemDetailsInput type", () => {
 
 describe("ProblemDetailsHandlerOptions type", () => {
 	it("all fields are optional", () => {
-		// biome-ignore lint/complexity/noBannedTypes: testing that empty object satisfies the type
+		// oxlint-disable-next-line typescript/no-empty-object-type -- testing that empty object satisfies the type
 		expectTypeOf<{}>().toMatchTypeOf<ProblemDetailsHandlerOptions>();
 	});
 

@@ -16,7 +16,7 @@ only required peer; every integration dependency is an optional peer.
 ## Commands
 
 - pnpm test — vitest run (pnpm test:watch for watch mode)
-- pnpm lint / pnpm lint:fix — biome check
+- pnpm lint / pnpm lint:fix — oxlint + oxfmt (.oxlintrc.json, .oxfmtrc.json)
 - pnpm typecheck — tsc --noEmit
 - pnpm check:readme — type-checks every ```ts example in README.md and docs/guide.md against src/
   (globals in scripts/readme-env.d.ts; mark a fence `ts no-check` to skip) and checks the README's
@@ -28,7 +28,7 @@ only required peer; every integration dependency is an optional peer.
 
 ## Code Style
 
-- Biome: tabs, double quotes, semicolons always, 100 char line width
+- oxfmt: tabs, double quotes, semicolons, 100 char line width, sorted imports; oxlint with --deny-warnings
 - import type for type-only imports; .js extensions required on local imports
 
 ## Conventions

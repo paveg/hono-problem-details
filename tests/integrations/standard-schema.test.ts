@@ -3,6 +3,7 @@ import { Hono } from "hono";
 import * as v from "valibot";
 import { describe, expect, it } from "vitest";
 import { z } from "zod";
+
 import { problemDetailsHandler } from "../../src/handler.js";
 import { standardSchemaProblemHook } from "../../src/integrations/standard-schema.js";
 
@@ -186,7 +187,9 @@ describe("standardSchemaProblemHook", () => {
 		const schema = v.object({
 			[fieldName]: v.pipe(v.string("required\x07bell")),
 		});
-		app.post("/ctrl", sValidator("json", schema, standardSchemaProblemHook()), (c) => c.text("ok"));
+		app.post("/ctrl", sValidator("json", schema, standardSchemaProblemHook()), (c) =>
+			c.text("ok"),
+		);
 		const res = await app.request("/ctrl", {
 			method: "POST",
 			headers: { "Content-Type": "application/json" },
@@ -194,7 +197,7 @@ describe("standardSchemaProblemHook", () => {
 		});
 		expect(res.status).toBe(422);
 		const body = (await res.json()) as { errors: { field: string; message: string }[] };
-		// biome-ignore lint/suspicious/noControlCharactersInRegex: assertion target
+		// oxlint-disable-next-line no-control-regex -- assertion target
 		const ctrlRe = /[\x00-\x1f\x7f]/;
 		for (const err of body.errors) {
 			expect(err.field).not.toMatch(ctrlRe);

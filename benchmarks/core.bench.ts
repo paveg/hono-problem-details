@@ -1,4 +1,5 @@
 import { bench, describe } from "vitest";
+
 import { ProblemDetailsError } from "../src/error.js";
 import type { ProblemDetails } from "../src/types.js";
 import {

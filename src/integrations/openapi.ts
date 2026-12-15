@@ -1,4 +1,5 @@
 import { z } from "@hono/zod-openapi";
+
 import { statusToPhrase } from "../status.js";
 
 type ProblemDetailsShape = {
@@ -24,13 +25,22 @@ export function getProblemDetailsSchema(): z.ZodObject<ProblemDetailsShape> {
 	if (!_cached) {
 		_cached = z
 			.object({
-				type: z.string().openapi({ description: "Problem type URI", example: "about:blank" }),
-				status: z.number().int().openapi({ description: "HTTP status code", example: 400 }),
-				title: z
+				type: z
 					.string()
-					.openapi({ description: "Short summary of the problem type", example: "Bad Request" }),
-				detail: z.string().optional().openapi({ description: "Human-readable explanation" }),
-				instance: z.string().optional().openapi({ description: "URI identifying the occurrence" }),
+					.openapi({ description: "Problem type URI", example: "about:blank" }),
+				status: z.number().int().openapi({ description: "HTTP status code", example: 400 }),
+				title: z.string().openapi({
+					description: "Short summary of the problem type",
+					example: "Bad Request",
+				}),
+				detail: z
+					.string()
+					.optional()
+					.openapi({ description: "Human-readable explanation" }),
+				instance: z
+					.string()
+					.optional()
+					.openapi({ description: "URI identifying the occurrence" }),
 			})
 			.openapi({ title: "ProblemDetails" });
 	}

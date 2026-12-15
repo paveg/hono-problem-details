@@ -1,5 +1,6 @@
 import type { Context, ErrorHandler, Next } from "hono";
 import { HTTPException } from "hono/http-exception";
+
 import { ProblemDetailsError } from "./error.js";
 import { getOtelTraceId } from "./integrations/opentelemetry.js";
 import { statusToPhrase, statusToSlug } from "./status.js";

@@ -4,6 +4,7 @@ import type { Env } from "hono";
 import { Hono } from "hono";
 import * as v from "valibot";
 import { describe, expect, it } from "vitest";
+
 import { problemDetailsHandler } from "../../src/handler.js";
 import { valibotProblemHook } from "../../src/integrations/valibot.js";
 
@@ -150,7 +151,7 @@ describe("valibotProblemHook", () => {
 		});
 		expect(res.status).toBe(422);
 		const body = (await res.json()) as { errors: { field: string; message: string }[] };
-		// biome-ignore lint/suspicious/noControlCharactersInRegex: assertion target
+		// oxlint-disable-next-line no-control-regex -- assertion target
 		const ctrlRe = /[\x00-\x1f\x7f]/;
 		for (const err of body.errors) {
 			expect(err.field).not.toMatch(ctrlRe);

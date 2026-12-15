@@ -1,4 +1,5 @@
 import { bench, describe } from "vitest";
+
 import { statusToPhrase, statusToSlug } from "../src/status.js";
 
 describe("statusToSlug", () => {

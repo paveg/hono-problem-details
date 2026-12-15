@@ -1,5 +1,6 @@
 import { createRoute, OpenAPIHono, z } from "@hono/zod-openapi";
 import { describe, expect, it, vi } from "vitest";
+
 import { problemDetailsHandler } from "../../src/handler.js";
 import {
 	createProblemDetailsSchema,
@@ -55,7 +56,7 @@ describe("getProblemDetailsSchema", () => {
 				path: "/err",
 				responses: { 400: problemDetailsResponse(400) },
 			}),
-			// biome-ignore lint/suspicious/noExplicitAny: required by OpenAPIHono typing
+			// oxlint-disable-next-line typescript/no-explicit-any -- required by OpenAPIHono typing
 			(c) => c.json({} as any, 400),
 		);
 		const doc = app.getOpenAPI31Document({
@@ -63,10 +64,8 @@ describe("getProblemDetailsSchema", () => {
 			info: { title: "Test", version: "1.0.0" },
 		});
 		const schema = (
-			(doc.paths?.["/err"]?.get?.responses?.["400"] as Record<string, unknown>)?.content as Record<
-				string,
-				{ schema: Record<string, unknown> }
-			>
+			(doc.paths?.["/err"]?.get?.responses?.["400"] as Record<string, unknown>)
+				?.content as Record<string, { schema: Record<string, unknown> }>
 		)?.["application/problem+json"]?.schema;
 		expect(schema?.title).toBe("ProblemDetails");
 	});
@@ -159,7 +158,7 @@ describe("createProblemDetailsSchema", () => {
 				path: "/retry",
 				responses: { 429: problemDetailsResponse(429, undefined, customSchema) },
 			}),
-			// biome-ignore lint/suspicious/noExplicitAny: required by OpenAPIHono typing
+			// oxlint-disable-next-line typescript/no-explicit-any -- required by OpenAPIHono typing
 			(c) => c.json({} as any, 429),
 		);
 		const doc = app.getOpenAPI31Document({
@@ -273,7 +272,10 @@ describe("OpenAPI integration E2E", () => {
 
 		const response400 = doc.paths?.["/test"]?.get?.responses?.["400"];
 		expect(response400).toBeDefined();
-		const content = (response400 as Record<string, unknown>)?.content as Record<string, unknown>;
+		const content = (response400 as Record<string, unknown>)?.content as Record<
+			string,
+			unknown
+		>;
 		expect(content?.["application/problem+json"]).toBeDefined();
 	});
 });
@@ -295,7 +297,7 @@ describe("OpenAPI metadata (mutation testing)", () => {
 				path: "/err",
 				responses: { 400: response(400, undefined, schema) },
 			}),
-			// biome-ignore lint/suspicious/noExplicitAny: required by OpenAPIHono typing
+			// oxlint-disable-next-line typescript/no-explicit-any -- required by OpenAPIHono typing
 			(c) => c.json({} as any, 400),
 		);
 		const doc = app.getOpenAPI31Document({
@@ -303,10 +305,8 @@ describe("OpenAPI metadata (mutation testing)", () => {
 			info: { title: "Test", version: "1.0.0" },
 		});
 		return (
-			(doc.paths?.["/err"]?.get?.responses?.["400"] as Record<string, unknown>)?.content as Record<
-				string,
-				{ schema: Record<string, unknown> }
-			>
+			(doc.paths?.["/err"]?.get?.responses?.["400"] as Record<string, unknown>)
+				?.content as Record<string, { schema: Record<string, unknown> }>
 		)?.["application/problem+json"]?.schema;
 	};
 

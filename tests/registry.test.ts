@@ -1,4 +1,5 @@
 import { describe, expect, expectTypeOf, it } from "vitest";
+
 import type { ProblemDetailsError } from "../src/error.js";
 import { createProblemTypeRegistry } from "../src/registry.js";
 
