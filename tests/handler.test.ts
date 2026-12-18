@@ -633,6 +633,17 @@ describe("problemDetailsHandler", () => {
 		expect(body.instance).toBe("urn:order:123");
 	});
 
+	it("H73: autoInstance keeps the path percent-encoded and same-origin", async () => {
+		const app = createApp({ autoInstance: true });
+		app.use("*", () => {
+			throw new HTTPException(401);
+		});
+		const res = await app.request("https://api.example.com//evil.example/%22%3E%3Cimg%3E");
+		const body = await res.json();
+		expect(body.instance).toBe("/evil.example/%22%3E%3Cimg%3E");
+		expect(new URL(body.instance, "https://api.example.com").host).toBe("api.example.com");
+	});
+
 	it("H42: autoInstance default is off (no instance populated)", async () => {
 		const app = createApp();
 		app.get("/orders/:id", () => {
@@ -702,6 +713,25 @@ describe("problemDetailsHandler", () => {
 		const res = await app.request("/");
 		const body = await res.json();
 		expect(body.traceId).toBeUndefined();
+	});
+
+	it("H74: traceId is per request and does not mutate a reused error's extensions", async () => {
+		let traceId = "";
+		const otelApi: OtelApiLike = {
+			trace: { getSpan: () => ({ spanContext: () => ({ traceId }) }) },
+			context: { active: () => ({}) },
+		};
+		const extensions = { code: "not-found" };
+		const notFound = problemDetails({ status: 404, extensions });
+		const app = createApp({ otelApi });
+		app.get("/", () => {
+			throw notFound;
+		});
+		traceId = "trace-1";
+		expect((await (await app.request("/")).json()).traceId).toBe("trace-1");
+		traceId = "trace-2";
+		expect((await (await app.request("/")).json()).traceId).toBe("trace-2");
+		expect(extensions).toEqual({ code: "not-found" });
 	});
 
 	it("H46: does not populate traceId when it is set manually", async () => {

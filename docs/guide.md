@@ -243,7 +243,7 @@ stays the same. Keep it off in production.
 ```ts
 import { problemDetailsHandler } from "hono-problem-details";
 
-app.onError(problemDetailsHandler({ includeStack: process.env.NODE_ENV !== "production" }));
+app.onError(problemDetailsHandler({ includeStack: process.env.NODE_ENV === "development" }));
 // { ..., "detail": "An unexpected error occurred", "stack": "Error: DB connection lost: ..." }
 ```
 

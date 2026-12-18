@@ -9,10 +9,20 @@ import {
 
 export type { ValidationHookOptions as ValibotProblemHookOptions };
 
+// Valibot's default message ends with the submitted value ("... but received "hunter2"").
+// Drop that suffix so rejected passwords and tokens are not sent back and logged.
+function messageWithoutInput(issue: BaseIssue<unknown>): string {
+	const suffix =
+		issue.expected === null
+			? `: Received ${issue.received}`
+			: ` but received ${issue.received}`;
+	return issue.message.endsWith(suffix) ? issue.message.slice(0, -suffix.length) : issue.message;
+}
+
 function formatIssues(issues: BaseIssue<unknown>[]): ValidationError[] {
 	return issues.map((issue) => ({
 		field: issue.path?.map((p) => p.key).join(".") ?? "",
-		message: issue.message,
+		message: messageWithoutInput(issue),
 		code: issue.type,
 	}));
 }

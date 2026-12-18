@@ -57,17 +57,16 @@ function toResponse(
 	});
 
 	if (options.autoInstance && pd.instance === undefined) {
-		pd = { ...pd, instance: c.req.path };
+		// The raw path stays percent-encoded; collapsing leading slashes keeps "//host/x"
+		// from resolving to another origin.
+		pd = { ...pd, instance: new URL(c.req.url).pathname.replace(/^\/+/, "/") };
 	}
 
 	if (options.otelApi && pd.extensions?.traceId === undefined) {
 		const traceId = getOtelTraceId(options.otelApi);
 		if (traceId) {
-			if (!pd.extensions) {
-				pd.extensions = {};
-			}
-
-			pd.extensions.traceId = traceId;
+			// Copy: the extensions object may belong to a reused error instance.
+			pd = { ...pd, extensions: { ...pd.extensions, traceId } };
 		}
 	}
 
