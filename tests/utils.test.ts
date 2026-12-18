@@ -71,6 +71,10 @@ describe("clampHttpStatus", () => {
 		expect(clampHttpStatus(input)).toBe(expected);
 	});
 
+	it.each([204, 205, 304])("U26: clamps null-body status %d to 500", (input) => {
+		expect(clampHttpStatus(input)).toBe(500);
+	});
+
 	it("U21: returns 500 for non-integer float", () => {
 		expect(clampHttpStatus(200.5)).toBe(500);
 	});
@@ -133,7 +137,7 @@ describe("normalizeProblemDetails", () => {
 
 describe("safeStringify", () => {
 	it("U14: serializes plain object", () => {
-		const { json, fallback } = safeStringify({ a: 1 });
+		const { json, fallback } = safeStringify(() => ({ a: 1 }));
 		expect(fallback).toBe(false);
 		expect(JSON.parse(json)).toEqual({ a: 1 });
 	});
@@ -141,7 +145,7 @@ describe("safeStringify", () => {
 	it("U15: returns fallback for circular reference", () => {
 		const obj: Record<string, unknown> = {};
 		obj.self = obj;
-		const { json, fallback } = safeStringify(obj);
+		const { json, fallback } = safeStringify(() => obj);
 		expect(fallback).toBe(true);
 		const body = JSON.parse(json);
 		expect(body.type).toBe("about:blank");
@@ -150,7 +154,7 @@ describe("safeStringify", () => {
 	});
 
 	it("U16: returns fallback for BigInt", () => {
-		const { fallback } = safeStringify({ big: BigInt(42) });
+		const { fallback } = safeStringify(() => ({ big: BigInt(42) }));
 		expect(fallback).toBe(true);
 	});
 });
@@ -202,6 +206,24 @@ describe("buildProblemResponse", () => {
 			status: 422,
 			title: "Test",
 			extensions: circular,
+		});
+		expect(res.status).toBe(500);
+		const body = await res.json();
+		expect(body.title).toBe("Internal Server Error");
+	});
+
+	it("U27: returns fallback when a top-level extension getter throws", async () => {
+		const extensions = Object.defineProperty({}, "lazy", {
+			enumerable: true,
+			get() {
+				throw new Error("getter boom");
+			},
+		});
+		const res = buildProblemResponse({
+			type: "about:blank",
+			status: 422,
+			title: "Test",
+			extensions,
 		});
 		expect(res.status).toBe(500);
 		const body = await res.json();

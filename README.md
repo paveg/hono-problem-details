@@ -142,7 +142,7 @@ import { problemDetailsHandler } from "hono-problem-details";
 app.onError(
 	problemDetailsHandler({
 		onUnhandledError: (err) => console.error(err),
-		includeStack: process.env.NODE_ENV !== "production", // adds "stack" in development only
+		includeStack: process.env.NODE_ENV === "development", // adds "stack" in development only
 	}),
 );
 ```
@@ -240,7 +240,7 @@ Read the [guide](docs/guide.md#localization) before you ship `localize`: it cove
 | --- | --- | --- |
 | `typePrefix` | none | Prefix for generated `type` URIs, for example `https://api.example.com/problems`. |
 | `defaultType` | `"about:blank"` | `type` used when a problem does not set one. |
-| `autoInstance` | `false` | Fill `instance` from `c.req.path` when it is not set. |
+| `autoInstance` | `false` | Fill `instance` from the request path (percent-encoded, leading slashes collapsed) when it is not set. |
 | `includeStack` | `false` | Add the stack trace as a `stack` member on 500 responses. Development only. |
 | `mapError` | none | `(error) => ProblemDetailsInput \| undefined`. Turn your own errors into problems. |
 | `onUnhandledError` | none | `(error, c) => void`. Called for errors that become the generic 500. |

@@ -21,9 +21,17 @@ export function sanitizeExtensions(
 	return filtered ?? extensions;
 }
 
-/** Clamp HTTP status to 200-599 integer range; returns 500 for out-of-range or non-integer values */
+// A Response with one of these statuses cannot carry a body.
+const NULL_BODY_STATUSES = new Set([204, 205, 304]);
+
+/** Clamp HTTP status to a 200-599 integer that allows a body; returns 500 otherwise */
 export function clampHttpStatus(status: number): number {
-	return Number.isInteger(status) && status >= 200 && status <= 599 ? status : 500;
+	return Number.isInteger(status) &&
+		status >= 200 &&
+		status <= 599 &&
+		!NULL_BODY_STATUSES.has(status)
+		? status
+		: 500;
 }
 
 const FALLBACK_BODY = JSON.stringify({
@@ -50,18 +58,24 @@ export function normalizeProblemDetails<T extends Record<string, unknown>>(
 export function buildProblemResponse(pd: ProblemDetails): Response {
 	const { extensions, ...standard } = pd;
 	const status = clampHttpStatus(pd.status);
-	const body = { ...sanitizeExtensions(extensions), ...standard, status };
-	const { json, fallback } = safeStringify(body);
+	const { json, fallback } = safeStringify(() => ({
+		...sanitizeExtensions(extensions),
+		...standard,
+		status,
+	}));
 	return new Response(json, {
 		status: fallback ? 500 : status,
 		headers: { "Content-Type": PROBLEM_JSON_CONTENT_TYPE },
 	});
 }
 
-/** JSON.stringify with fallback for non-serializable values (circular refs, BigInt) */
-export function safeStringify(body: unknown): { json: string; fallback: boolean } {
+/**
+ * Build and JSON.stringify a body, falling back when building or serializing throws
+ * (throwing getters, circular refs, BigInt)
+ */
+export function safeStringify(build: () => unknown): { json: string; fallback: boolean } {
 	try {
-		return { json: JSON.stringify(body), fallback: false };
+		return { json: JSON.stringify(build()), fallback: false };
 	} catch {
 		return { json: FALLBACK_BODY, fallback: true };
 	}

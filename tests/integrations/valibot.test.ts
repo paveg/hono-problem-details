@@ -227,4 +227,25 @@ describe("valibotProblemHook", () => {
 		expect(body.title).toBe("Validation Error");
 		expect(body.instance).toBeUndefined();
 	});
+
+	it("V13: messages do not echo the submitted value", async () => {
+		const app = new Hono();
+		const schema = v.object({
+			password: v.pipe(v.string(), v.minLength(12)),
+			pin: v.number(),
+		});
+		app.post("/login", vValidator("json", schema, valibotProblemHook()), (c) => c.json({}));
+		const res = await app.request("/login", {
+			method: "POST",
+			headers: { "Content-Type": "application/json" },
+			body: JSON.stringify({ password: "hunter-two", pin: "s3cr3t-pin" }),
+		});
+		const text = await res.text();
+		expect(text).not.toContain("hunter-two");
+		expect(text).not.toContain("s3cr3t-pin");
+		expect(JSON.parse(text).errors).toEqual([
+			{ field: "password", message: "Invalid length: Expected >=12", code: "min_length" },
+			{ field: "pin", message: "Invalid type: Expected number", code: "number" },
+		]);
+	});
 });
