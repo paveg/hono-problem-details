@@ -81,9 +81,16 @@ function toResponse(
 
 	c.set("problemDetails", pd);
 
-	// c.newResponse keeps headers that middleware set with c.header() before the error.
-	const res = buildProblemResponse(pd);
-	return c.newResponse(res.body, res);
+	// c.newResponse keeps headers that middleware set with c.header() before the error
+	// (e.g. X-Request-Id); drop the ones describing another body.
+	const problem = buildProblemResponse(pd);
+	const res = c.newResponse(problem.body, problem);
+	for (const name of REPRESENTATION_HEADERS) {
+		if (name !== "content-type") {
+			res.headers.delete(name);
+		}
+	}
+	return res;
 }
 
 /**

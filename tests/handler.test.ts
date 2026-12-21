@@ -1185,4 +1185,24 @@ describe("problemDetailsHandler", () => {
 		expect(res.headers.get("Content-Type")).toBe(PROBLEM_JSON_CONTENT_TYPE);
 		expect(await res.json()).toMatchObject({ status: 400, title: "Bad Request" });
 	});
+
+	it("H74: drops representation headers set with c.header() before the error", async () => {
+		const app = createApp();
+		app.use(async (c, next) => {
+			c.header("X-Request-Id", "req-1");
+			c.header("Content-Encoding", "gzip");
+			c.header("Content-Length", "1");
+			c.header("ETag", '"v1"');
+			await next();
+		});
+		app.get("/err", () => {
+			throw problemDetails({ status: 400 });
+		});
+		const res = await app.request("/err");
+		expect(res.headers.get("X-Request-Id")).toBe("req-1");
+		expect(res.headers.get("Content-Encoding")).toBeNull();
+		expect(res.headers.get("Content-Length")).toBeNull();
+		expect(res.headers.get("ETag")).toBeNull();
+		expect(await res.json()).toMatchObject({ status: 400 });
+	});
 });
