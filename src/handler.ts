@@ -38,8 +38,11 @@ function buildType(status: number, options: ProblemDetailsHandlerOptions): strin
 function copyResHeaders(error: Error, response: Response): Response {
 	if (error instanceof HTTPException) {
 		error.res?.headers.forEach((value, name) => {
-			if (!REPRESENTATION_HEADERS.has(name)) {
+			if (name === "set-cookie") {
 				response.headers.append(name, value);
+			} else if (!REPRESENTATION_HEADERS.has(name)) {
+				// Replace a value set with c.header(): error.res wins, as in Hono's default handler.
+				response.headers.set(name, value);
 			}
 		});
 	}

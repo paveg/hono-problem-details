@@ -1205,4 +1205,32 @@ describe("problemDetailsHandler", () => {
 		expect(res.headers.get("ETag")).toBeNull();
 		expect(await res.json()).toMatchObject({ status: 400 });
 	});
+
+	describe("header set by both c.header() and HTTPException.res", () => {
+		function createRetryApp(options?: Parameters<typeof problemDetailsHandler>[0]) {
+			const app = createApp(options);
+			app.use(async (c, next) => {
+				c.header("Retry-After", "60");
+				await next();
+			});
+			app.get("/", () => {
+				throw new HTTPException(503, {
+					res: new Response(null, { headers: { "Retry-After": "30" } }),
+				});
+			});
+			return app;
+		}
+
+		it("H75: keeps the HTTPException.res value only", async () => {
+			const res = await createRetryApp().request("/");
+			expect(res.headers.get("Retry-After")).toBe("30");
+		});
+
+		it("H76: keeps the HTTPException.res value only when mapError maps it", async () => {
+			const res = await createRetryApp({
+				mapError: (e) => (e instanceof HTTPException ? { status: e.status } : undefined),
+			}).request("/");
+			expect(res.headers.get("Retry-After")).toBe("30");
+		});
+	});
 });
