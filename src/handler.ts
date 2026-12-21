@@ -81,7 +81,9 @@ function toResponse(
 
 	c.set("problemDetails", pd);
 
-	return buildProblemResponse(pd);
+	// c.newResponse keeps headers that middleware set with c.header() before the error.
+	const res = buildProblemResponse(pd);
+	return c.newResponse(res.body, res);
 }
 
 /**

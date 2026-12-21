@@ -1168,4 +1168,21 @@ describe("problemDetailsHandler", () => {
 			expect(res.headers.get("WWW-Authenticate")).toBe("Basic");
 		});
 	});
+
+	it("H73: keeps headers set with c.header() before the error", async () => {
+		const app = createApp();
+		app.use(async (c, next) => {
+			c.header("X-Request-Id", "req-1");
+			c.header("Content-Type", "text/plain");
+			await next();
+		});
+		app.get("/err", () => {
+			throw problemDetails({ status: 400 });
+		});
+		const res = await app.request("/err");
+		expect(res.status).toBe(400);
+		expect(res.headers.get("X-Request-Id")).toBe("req-1");
+		expect(res.headers.get("Content-Type")).toBe(PROBLEM_JSON_CONTENT_TYPE);
+		expect(await res.json()).toMatchObject({ status: 400, title: "Bad Request" });
+	});
 });
