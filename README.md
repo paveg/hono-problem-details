@@ -231,6 +231,26 @@ app.onError(
 );
 ```
 
+`localize` can also add extension members from the request context, not only translate `title` and
+`detail` — for example, the ID from Hono's `requestId()` middleware:
+
+```ts
+import { requestId } from "hono/request-id";
+import { problemDetailsHandler } from "hono-problem-details";
+
+app.use(requestId());
+app.onError(
+	problemDetailsHandler({
+		localize: (pd, c) => ({
+			extensions: { ...pd.extensions, requestId: c.get("requestId") },
+		}),
+	}),
+);
+```
+
+The merge is shallow, so spread `...pd.extensions` to keep existing members such as `code`,
+`traceId`, or validation `errors`. Errors thrown before `requestId()` runs have no ID.
+
 Read the [guide](docs/guide.md#localization) before you ship `localize`: it covers caching with
 `Vary`, extension members and what happens when the callback throws.
 
@@ -244,7 +264,7 @@ Read the [guide](docs/guide.md#localization) before you ship `localize`: it cove
 | `includeStack` | `false` | Add the stack trace as a `stack` member on 500 responses. Development only. |
 | `mapError` | none | `(error) => ProblemDetailsInput \| undefined`. Turn your own errors into problems. |
 | `onUnhandledError` | none | `(error, c) => void`. Called for errors that become the generic 500. |
-| `localize` | none | `(pd, c) => Partial<ProblemDetails> \| undefined`. Translate `title` and `detail`. |
+| `localize` | none | `(pd, c) => Partial<ProblemDetails> \| undefined`. Translate `title`/`detail` or add extension members. |
 | `otelApi` | none | The `@opentelemetry/api` module. Adds `traceId` to responses. |
 
 A callback that throws (`mapError`, `localize`, `onUnhandledError`) is ignored and the response is
