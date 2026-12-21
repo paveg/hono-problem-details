@@ -1168,4 +1168,69 @@ describe("problemDetailsHandler", () => {
 			expect(res.headers.get("WWW-Authenticate")).toBe("Basic");
 		});
 	});
+
+	it("H73: keeps headers set with c.header() before the error", async () => {
+		const app = createApp();
+		app.use(async (c, next) => {
+			c.header("X-Request-Id", "req-1");
+			c.header("Content-Type", "text/plain");
+			await next();
+		});
+		app.get("/err", () => {
+			throw problemDetails({ status: 400 });
+		});
+		const res = await app.request("/err");
+		expect(res.status).toBe(400);
+		expect(res.headers.get("X-Request-Id")).toBe("req-1");
+		expect(res.headers.get("Content-Type")).toBe(PROBLEM_JSON_CONTENT_TYPE);
+		expect(await res.json()).toMatchObject({ status: 400, title: "Bad Request" });
+	});
+
+	it("H74: drops representation headers set with c.header() before the error", async () => {
+		const app = createApp();
+		app.use(async (c, next) => {
+			c.header("X-Request-Id", "req-1");
+			c.header("Content-Encoding", "gzip");
+			c.header("Content-Length", "1");
+			c.header("ETag", '"v1"');
+			await next();
+		});
+		app.get("/err", () => {
+			throw problemDetails({ status: 400 });
+		});
+		const res = await app.request("/err");
+		expect(res.headers.get("X-Request-Id")).toBe("req-1");
+		expect(res.headers.get("Content-Encoding")).toBeNull();
+		expect(res.headers.get("Content-Length")).toBeNull();
+		expect(res.headers.get("ETag")).toBeNull();
+		expect(await res.json()).toMatchObject({ status: 400 });
+	});
+
+	describe("header set by both c.header() and HTTPException.res", () => {
+		function createRetryApp(options?: Parameters<typeof problemDetailsHandler>[0]) {
+			const app = createApp(options);
+			app.use(async (c, next) => {
+				c.header("Retry-After", "60");
+				await next();
+			});
+			app.get("/", () => {
+				throw new HTTPException(503, {
+					res: new Response(null, { headers: { "Retry-After": "30" } }),
+				});
+			});
+			return app;
+		}
+
+		it("H75: keeps the HTTPException.res value only", async () => {
+			const res = await createRetryApp().request("/");
+			expect(res.headers.get("Retry-After")).toBe("30");
+		});
+
+		it("H76: keeps the HTTPException.res value only when mapError maps it", async () => {
+			const res = await createRetryApp({
+				mapError: (e) => (e instanceof HTTPException ? { status: e.status } : undefined),
+			}).request("/");
+			expect(res.headers.get("Retry-After")).toBe("30");
+		});
+	});
 });

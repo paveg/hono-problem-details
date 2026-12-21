@@ -38,8 +38,11 @@ function buildType(status: number, options: ProblemDetailsHandlerOptions): strin
 function copyResHeaders(error: Error, response: Response): Response {
 	if (error instanceof HTTPException) {
 		error.res?.headers.forEach((value, name) => {
-			if (!REPRESENTATION_HEADERS.has(name)) {
+			if (name === "set-cookie") {
 				response.headers.append(name, value);
+			} else if (!REPRESENTATION_HEADERS.has(name)) {
+				// Replace a value set with c.header(): error.res wins, as in Hono's default handler.
+				response.headers.set(name, value);
 			}
 		});
 	}
@@ -81,7 +84,16 @@ function toResponse(
 
 	c.set("problemDetails", pd);
 
-	return buildProblemResponse(pd);
+	// c.newResponse keeps headers that middleware set with c.header() before the error
+	// (e.g. X-Request-Id); drop the ones describing another body.
+	const problem = buildProblemResponse(pd);
+	const res = c.newResponse(problem.body, problem);
+	for (const name of REPRESENTATION_HEADERS) {
+		if (name !== "content-type") {
+			res.headers.delete(name);
+		}
+	}
+	return res;
 }
 
 /**
