@@ -168,7 +168,7 @@
 	},
 	"devDependencies": {
 		"@arethetypeswrong/cli": "0.18.5",
-		"@changesets/changelog-github": "1.0.1",
+		"@changesets/changelog-github": "2.0.1",
 		"@changesets/cli": "3.1.0",
 		"@hono/standard-validator": "0.4.1",
 		"@hono/valibot-validator": "^0.6.1",
