@@ -508,8 +508,11 @@ app.onError(
 );
 ```
 
-Errors thrown before `requestId()` runs have no ID. The `id ?` check keeps any `requestId`
-extension they already have.
+Register `requestId()` before your routes: errors thrown before it runs have no ID. The `id ?`
+check keeps any `requestId` extension they already have.
+
+A second `app.onError` call replaces the first, so when you combine recipes from this guide, pass
+all options to one `problemDetailsHandler` call.
 
 ## OpenTelemetry
 
