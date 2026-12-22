@@ -1,5 +1,11 @@
 # hono-problem-details
 
+## 0.14.1
+
+### Patch Changes
+
+- [#273](https://github.com/paveg/hono-problem-details/pull/273) [`d2a6e8d`](https://github.com/paveg/hono-problem-details/commit/d2a6e8df390b6db17b3cd2ef6e5a21230378e6b0) Thanks [@paveg](https://github.com/paveg)! - `problemDetailsHandler` keeps headers that middleware set with `c.header()` before the error, such as `X-Request-Id` from `requestId()`.
+
 ## 0.14.0
 
 ### Minor Changes
