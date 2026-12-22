@@ -67,6 +67,20 @@ deduplication. `title` is optional: when you leave it out, the reason phrase for
 (`404` becomes `"Not Found"`). `problemDetailsHandler({ autoInstance: true })` fills `instance`
 from the request path. Explicit values always win.
 
+For routes that match nothing, Hono calls `app.notFound`, which returns a plain-text 404 by
+default. Throw from it to send unmatched routes through `problemDetailsHandler`, so its options
+apply to them too:
+
+```ts
+import { HTTPException } from "hono/http-exception";
+import { problemDetailsHandler } from "hono-problem-details";
+
+app.onError(problemDetailsHandler({ autoInstance: true }));
+app.notFound(() => {
+	throw new HTTPException(404);
+});
+```
+
 ### Conflict (409)
 
 ```ts
@@ -475,6 +489,27 @@ app.onError(
   request rejects, so the error is swallowed on purpose
   ([ADR-0003](adr/0003-swallow-exceptions-from-localize-callback.md)). Catch errors inside your
   callback if you need to see them.
+
+`localize` can also add extension members from the request context, such as the ID from Hono's
+`requestId()` middleware:
+
+```ts
+import { requestId } from "hono/request-id";
+import { problemDetailsHandler } from "hono-problem-details";
+
+app.use(requestId());
+app.onError(
+	problemDetailsHandler({
+		localize: (pd, c) => {
+			const id = c.get("requestId");
+			return id ? { extensions: { ...pd.extensions, requestId: id } } : undefined;
+		},
+	}),
+);
+```
+
+Errors thrown before `requestId()` runs have no ID. The `id ?` check keeps any `requestId`
+extension they already have.
 
 ## OpenTelemetry
 
