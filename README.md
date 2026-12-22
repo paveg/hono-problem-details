@@ -244,7 +244,7 @@ Read the [guide](docs/guide.md#localization) before you ship `localize`: it cove
 | `includeStack` | `false` | Add the stack trace as a `stack` member on 500 responses. Development only. |
 | `mapError` | none | `(error) => ProblemDetailsInput \| undefined`. Turn your own errors into problems. |
 | `onUnhandledError` | none | `(error, c) => void`. Called for errors that become the generic 500. |
-| `localize` | none | `(pd, c) => Partial<ProblemDetails> \| undefined`. Translate `title` and `detail`. |
+| `localize` | none | `(pd, c) => Partial<ProblemDetails> \| undefined`. Translate `title` and `detail`, or add extension members. |
 | `otelApi` | none | The `@opentelemetry/api` module. Adds `traceId` to responses. |
 
 A callback that throws (`mapError`, `localize`, `onUnhandledError`) is ignored and the response is
