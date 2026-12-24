@@ -1,5 +1,11 @@
 # hono-problem-details
 
+## 0.14.2
+
+### Patch Changes
+
+- [#279](https://github.com/paveg/hono-problem-details/pull/279) [`f3f16af`](https://github.com/paveg/hono-problem-details/commit/f3f16af08e03f5941b3da7393f744d5bebe5d3ef) Thanks [@paveg](https://github.com/paveg)! - No breaking changes. `standardSchemaProblemHook` no longer sends the submitted value back when the schema is a Valibot one: `Invalid type: Expected number but received "hunter2"` is now `Invalid type: Expected number`, as `valibotProblemHook` has done since 0.14.0.
+
 ## 0.14.1
 
 ### Patch Changes
