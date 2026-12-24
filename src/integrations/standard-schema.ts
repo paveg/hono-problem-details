@@ -3,6 +3,7 @@ import type { Context } from "hono";
 
 import {
 	buildValidationResponse,
+	messageWithoutInput,
 	type ValidationError,
 	type ValidationHookOptions,
 } from "./validation.js";
@@ -18,7 +19,7 @@ function formatPath(path: ReadonlyArray<PropertyKey | StandardSchemaV1.PathSegme
 function formatIssues(issues: readonly StandardSchemaV1.Issue[]): ValidationError[] {
 	return issues.map((issue) => ({
 		field: issue.path ? formatPath(issue.path) : "",
-		message: issue.message,
+		message: messageWithoutInput(issue),
 	}));
 }
 
