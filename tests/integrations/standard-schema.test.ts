@@ -135,6 +135,22 @@ describe("standardSchemaProblemHook", () => {
 		expect(body.errors).toHaveLength(1);
 	});
 
+	it("S13: messages do not echo the submitted value (Valibot)", async () => {
+		const app = new Hono();
+		const schema = v.object({ pin: v.number() });
+		app.post("/test", sValidator("json", schema, standardSchemaProblemHook()), (c) =>
+			c.json({ ok: true }),
+		);
+
+		const res = await app.request("/test", {
+			method: "POST",
+			headers: { "Content-Type": "application/json" },
+			body: JSON.stringify({ pin: "hunter2" }),
+		});
+		const body = await res.json();
+		expect(body.errors).toEqual([{ field: "pin", message: "Invalid type: Expected number" }]);
+	});
+
 	it("S6: custom title and detail options", async () => {
 		const app = new Hono();
 		const schema = z.object({ name: z.string() });

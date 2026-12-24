@@ -41,6 +41,23 @@ function sanitizeError(error: ValidationError): ValidationError {
 	};
 }
 
+/**
+ * Valibot's default message ends with the submitted value (`... but received "hunter2"`).
+ * Drop that suffix so rejected passwords and tokens are not sent back and logged. Valibot issues
+ * carry `expected` and `received`, also through Standard Schema; other messages stay as they are.
+ */
+export function messageWithoutInput(issue: {
+	readonly message: string;
+	readonly expected?: unknown;
+	readonly received?: unknown;
+}): string {
+	const suffix =
+		issue.expected === null
+			? `: Received ${issue.received}`
+			: ` but received ${issue.received}`;
+	return issue.message.endsWith(suffix) ? issue.message.slice(0, -suffix.length) : issue.message;
+}
+
 /** Build a RFC 9457 validation error response from formatted errors */
 export function buildValidationResponse(
 	errors: ValidationError[],
