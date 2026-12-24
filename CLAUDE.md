@@ -10,6 +10,8 @@ only required peer; every integration dependency is an optional peer.
   (./zod, ./valibot, ./openapi, ./standard-schema); validation.ts and opentelemetry.ts
   are internal
 - tests/ — vitest suites; tests/type-compat/ is a tsc-only TS-version compat guard
+- docs/principles.md — how to choose when a change could go two ways; read before adding an
+  option, an export or a dependency, or answering a feature request
 - docs/adr/ — architecture decision records; read before changing serialization,
   openapi schema construction, or the localize contract
 
